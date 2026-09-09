@@ -1,7 +1,5 @@
 package com.octosync.mindtracker;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,22 +10,25 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.octosync.mindtracker.data.MoodEntity;
+import com.octosync.mindtracker.viewmodel.MoodViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public class InsightsFragment extends Fragment {
 
-    private SharedPreferences sharedPreferences;
-    private TextView tvStreak, tvTotalEntries, tvMostCommon;
+    private TextView tvStreak, tvTotalEntries, tvMostCommon, tvCorrelationInsight;
     private RecyclerView recyclerView;
     private MoodHistoryAdapter adapter;
 
@@ -36,52 +37,82 @@ public class InsightsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_insights, container, false);
 
-        sharedPreferences = requireActivity().getSharedPreferences("MoodPrefs", Context.MODE_PRIVATE);
+        MoodViewModel moodViewModel = new ViewModelProvider(this).get(MoodViewModel.class);
 
         tvStreak = view.findViewById(R.id.tvStreak);
         tvTotalEntries = view.findViewById(R.id.tvTotalEntries);
         tvMostCommon = view.findViewById(R.id.tvMostCommon);
+        tvCorrelationInsight = view.findViewById(R.id.tvCorrelationInsight);
         recyclerView = view.findViewById(R.id.recyclerView);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new MoodHistoryAdapter();
         recyclerView.setAdapter(adapter);
 
-        loadInsights();
-        loadHistory();
+        moodViewModel.getAllEntries().observe(getViewLifecycleOwner(), entries -> {
+            if (entries != null) {
+                loadInsights(entries);
+                loadHistory(entries);
+            }
+        });
 
         return view;
     }
 
-    private void loadInsights() {
-        Map<String, ?> allEntries = sharedPreferences.getAll();
-        int moodEntryCount = 0;
-        for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
-            if (entry.getValue() instanceof String && entry.getKey().matches("\\d{4}_\\d{2}_\\d{2}")) {
-                moodEntryCount++;
+    private void loadInsights(List<MoodEntity> entries) {
+        int total = entries.size();
+        int streak = calculateStreak(entries);
+        String mostCommon = findMostCommonMood(entries);
+
+        tvTotalEntries.setText(String.valueOf(total));
+        tvStreak.setText(streak + " days");
+        tvMostCommon.setText(mostCommon);
+
+        // Compute correlation insights (Tag vs Happy mood)
+        Map<String, Integer> tagHappyCounts = new HashMap<>();
+        for (MoodEntity entry : entries) {
+            if ("Happy".equals(entry.getMood()) && entry.getTags() != null && !entry.getTags().isEmpty()) {
+                String[] tags = entry.getTags().split(",");
+                for (String tag : tags) {
+                    String trimmed = tag.trim();
+                    if (!trimmed.isEmpty()) {
+                        tagHappyCounts.put(trimmed, tagHappyCounts.getOrDefault(trimmed, 0) + 1);
+                    }
+                }
             }
         }
 
-        // Calculate streak
-        int streak = calculateStreak();
+        String bestTag = "";
+        int bestCount = 0;
+        for (Map.Entry<String, Integer> entry : tagHappyCounts.entrySet()) {
+            if (entry.getValue() > bestCount) {
+                bestCount = entry.getValue();
+                bestTag = entry.getKey();
+            }
+        }
 
-        // Find most common mood
-        String mostCommon = findMostCommonMood();
-
-        tvTotalEntries.setText(" " + moodEntryCount);
-        tvStreak.setText(" " + streak + " days");
-        tvMostCommon.setText(mostCommon);
+        if (!bestTag.isEmpty() && tvCorrelationInsight != null) {
+            tvCorrelationInsight.setText("✨ Wellness Insight: You feel happiest on days tagged with " + bestTag + " (" + bestCount + " times).");
+        } else if (tvCorrelationInsight != null) {
+            tvCorrelationInsight.setText("✨ Tip: Add activity tags when logging your mood to unlock personalized correlation insights.");
+        }
     }
 
-    private int calculateStreak() {
+    private int calculateStreak(List<MoodEntity> entries) {
+        if (entries.isEmpty()) return 0;
+
+        Map<String, Boolean> recordedDates = new HashMap<>();
+        for (MoodEntity entry : entries) {
+            recordedDates.put(entry.getDateKey(), true);
+        }
+
         int streak = 0;
         Calendar calendar = Calendar.getInstance();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd", Locale.getDefault());
 
         while (true) {
             String dateKey = dateFormat.format(calendar.getTime());
-
-            if (sharedPreferences.contains(dateKey) && sharedPreferences.getAll().get(dateKey) instanceof String) {
+            if (recordedDates.containsKey(dateKey)) {
                 streak++;
                 calendar.add(Calendar.DAY_OF_YEAR, -1);
             } else {
@@ -91,72 +122,51 @@ public class InsightsFragment extends Fragment {
         return streak;
     }
 
-    private String findMostCommonMood() {
-        Map<String, ?> allEntries = sharedPreferences.getAll();
-        Map<String, Integer> moodCounts = new java.util.HashMap<>();
+    private String findMostCommonMood(List<MoodEntity> entries) {
+        if (entries.isEmpty()) return "No data";
 
-        for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
-            if (entry.getValue() instanceof String && entry.getKey().matches("\\d{4}_\\d{2}_\\d{2}")) {
-                String moodStr = (String) entry.getValue();
-                moodCounts.put(moodStr, moodCounts.getOrDefault(moodStr, 0) + 1);
-            }
+        Map<String, Integer> counts = new HashMap<>();
+        for (MoodEntity entry : entries) {
+            counts.put(entry.getMood(), counts.getOrDefault(entry.getMood(), 0) + 1);
         }
 
         String mostCommon = "No data";
-        int maxCount = 0;
-
-        for (Map.Entry<String, Integer> entry : moodCounts.entrySet()) {
-            if (entry.getValue() > maxCount) {
-                maxCount = entry.getValue();
+        int max = 0;
+        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+            if (entry.getValue() > max) {
+                max = entry.getValue();
                 mostCommon = entry.getKey();
             }
         }
-
         return mostCommon;
     }
 
-    private void loadHistory() {
-        List<MoodEntry> entries = new ArrayList<>();
-        Map<String, ?> allEntries = sharedPreferences.getAll();
-
+    private void loadHistory(List<MoodEntity> entries) {
+        List<MoodEntryItem> items = new ArrayList<>();
         SimpleDateFormat displayFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
         SimpleDateFormat storageFormat = new SimpleDateFormat("yyyy_MM_dd", Locale.getDefault());
 
-        for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
-            if (!(entry.getValue() instanceof String) || !entry.getKey().matches("\\d{4}_\\d{2}_\\d{2}")) {
-                continue;
-            }
+        for (MoodEntity entity : entries) {
             try {
-                String dateStr = entry.getKey();
-                String mood = (String) entry.getValue();
-                String note = sharedPreferences.getString(dateStr + "_note", "");
-                String tags = sharedPreferences.getString(dateStr + "_tags", "");
-
-                // Convert storage date to display date
-                java.util.Date date = storageFormat.parse(dateStr);
-                String displayDate = displayFormat.format(date);
-
-                entries.add(new MoodEntry(displayDate, mood, note, tags, dateStr));
+                Date date = storageFormat.parse(entity.getDateKey());
+                String displayDate = date != null ? displayFormat.format(date) : entity.getDateKey();
+                items.add(new MoodEntryItem(displayDate, entity.getMood(), entity.getNote(), entity.getTags(), entity.getDateKey()));
             } catch (Exception e) {
-                e.printStackTrace();
+                items.add(new MoodEntryItem(entity.getDateKey(), entity.getMood(), entity.getNote(), entity.getTags(), entity.getDateKey()));
             }
         }
 
-        // Sort by date (newest first)
-        Collections.sort(entries, (e1, e2) -> e2.rawDate.compareTo(e1.rawDate));
-
-        adapter.setEntries(entries);
+        adapter.setEntries(items);
     }
 
-    // Inner class for mood history entries
-    private static class MoodEntry {
+    private static class MoodEntryItem {
         String date;
         String mood;
         String note;
         String tags;
         String rawDate;
 
-        MoodEntry(String date, String mood, String note, String tags, String rawDate) {
+        MoodEntryItem(String date, String mood, String note, String tags, String rawDate) {
             this.date = date;
             this.mood = mood;
             this.note = note;
@@ -165,10 +175,9 @@ public class InsightsFragment extends Fragment {
         }
     }
 
-    // RecyclerView Adapter
     private class MoodHistoryAdapter extends RecyclerView.Adapter<MoodHistoryAdapter.ViewHolder> {
 
-        private List<MoodEntry> entries = new ArrayList<>();
+        private List<MoodEntryItem> entries = new ArrayList<>();
 
         @NonNull
         @Override
@@ -180,7 +189,7 @@ public class InsightsFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            MoodEntry entry = entries.get(position);
+            MoodEntryItem entry = entries.get(position);
             holder.tvDate.setText(entry.date);
             holder.tvMood.setText(entry.mood);
 
@@ -198,9 +207,7 @@ public class InsightsFragment extends Fragment {
                 holder.tvNote.setVisibility(View.GONE);
             }
 
-            // Set mood icon/color based on mood type
-            int color = getMoodColor(entry.mood);
-            holder.viewColor.setBackgroundColor(color);
+            holder.viewColor.setBackgroundColor(getMoodColor(entry.mood));
         }
 
         @Override
@@ -208,7 +215,7 @@ public class InsightsFragment extends Fragment {
             return entries.size();
         }
 
-        void setEntries(List<MoodEntry> entries) {
+        void setEntries(List<MoodEntryItem> entries) {
             this.entries = entries;
             notifyDataSetChanged();
         }
@@ -230,15 +237,15 @@ public class InsightsFragment extends Fragment {
         private int getMoodColor(String mood) {
             switch (mood) {
                 case "Happy":
-                    return Color.parseColor("#4CAF50");
+                    return Color.parseColor("#2D6A4F");
                 case "Neutral":
-                    return Color.parseColor("#FFC107");
+                    return Color.parseColor("#B45309");
                 case "Sad":
-                    return Color.parseColor("#2196F3");
+                    return Color.parseColor("#0284C7");
                 case "Angry":
-                    return Color.parseColor("#F44336");
+                    return Color.parseColor("#DC2626");
                 case "Tired":
-                    return Color.parseColor("#9C27B0");
+                    return Color.parseColor("#7C3AED");
                 default:
                     return Color.GRAY;
             }

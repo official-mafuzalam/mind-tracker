@@ -1,126 +1,120 @@
-# Mind Tracker — Project Context & AI Guidelines
+# Mind Tracker — Comprehensive Project Context & Developer Reference
 
-Welcome to **Mind Tracker** (`com.octosync.mindtracker`). This document serves as the primary context file for AI assistants (like Claude, Gemini, GPT, Cursor, etc.) and developers working on this codebase.
-
----
-
-## 1. Project Overview & Specs
-
-- **Application Name**: Mind Tracker
-- **Package Name**: `com.octosync.mindtracker`
-- **Primary Language**: Java 11 (Source & Target compatibility)
-- **Min SDK**: 24 (Android 7.0 Nougat)
-- **Target SDK**: 36 (Android 16)
-- **Compile SDK**: 36 (Android 16)
-- **Gradle Version**: 9.0 (Gradle Wrapper)
-- **Android Gradle Plugin (AGP)**: 8.10.1
-- **Dependency Management**: Centralized Version Catalog (`gradle/libs.versions.toml`)
+Welcome to **Mind Tracker** (`com.octosync.mindtracker`). This document provides a complete, authoritative context overview of the codebase architecture, technology stack, data models, key workflows, build configurations, and development guidelines for AI assistants and human developers.
 
 ---
 
-## 2. Tech Stack & Dependencies
+## 1. Project Specifications
 
-- **UI Framework**: Native Android XML Views with Material Components (`com.google.android.material:material:1.13.0`).
-- **Navigation & Layouts**: `ViewPager`, `TabLayout`, `ConstraintLayout`, `RecyclerView`, `ChipGroup` / `Chip`.
-- **Data Visualization**: `MPAndroidChart` (`com.github.PhilJay:MPAndroidChart:v3.1.0`) for `PieChart` (mood breakdown) and `BarChart` (daily mood trends).
-- **Background Tasks**: `androidx.work:work-runtime:2.10.0` (`WorkManager`) for customizable daily mood logging reminder notifications.
-- **Biometric Security**: `androidx.biometric:biometric:1.1.0` for Fingerprint / Face Unlock / PIN App Lock.
-- **Widgets**: Native Android App Widget (`MoodWidget` & `AppWidgetProvider`).
-- **Data Persistence**: `SharedPreferences` for mood entries, notes, tags, notification settings, and widget states.
-- **Web Browsing**: `androidx.browser:browser:1.8.0` (`CustomTabsIntent`) for external links (privacy policy, support).
+| Attribute | Specification / Value |
+| :--- | :--- |
+| **Application Name** | Mind Tracker |
+| **Package Name** | `com.octosync.mindtracker` |
+| **Version Name** | `1.0.3` (Version Code: `4`) |
+| **Primary Language** | Java 11 (Source & Target Compatibility) |
+| **Min SDK** | API 24 (Android 7.0 Nougat) |
+| **Target SDK** | API 36 (Android 16) |
+| **Compile SDK** | API 36 (Android 16) |
+| **Build System** | Gradle 9.0 (Gradle Wrapper) |
+| **Android Gradle Plugin** | 8.10.1 |
+| **Dependency Management** | Centralized Version Catalog ([libs.versions.toml](file:///home/mafuz/Development/Android/mind-tracker/gradle/libs.versions.toml)) |
 
 ---
 
-## 3. Architecture & File Structure
+## 2. Tech Stack & UI/UX Design System
+
+- **UI Framework**: Native Android XML Views with Material Components 3 (`com.google.android.material:material:1.13.0`).
+- **Design Aesthetic**: Premium Midnight Wellness Dark Theme inspired by top-tier mindfulness apps (`#0B0E14` app background, `#1C222E` card surfaces, `#2A3342` subtle borders, `#4EBA88` sage green accents, and `#8A7CDB` lavender highlights).
+- **Navigation & Layouts**: `ViewPager` ([MainPagerAdapter.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/MainPagerAdapter.java)), `TabLayout`, `CoordinatorLayout`, `NestedScrollView`, `ConstraintLayout`, `RecyclerView`, `ChipGroup` / `Chip`.
+- **Data Visualization**: `MPAndroidChart` (`com.github.PhilJay:MPAndroidChart:v3.1.0`) for interactive `PieChart` (weekly distribution) and `BarChart` (monthly overview).
+- **Architecture**: MVVM Architecture (`androidx.lifecycle:lifecycle-viewmodel` & `lifecycle-livedata`) with Repository pattern.
+- **Data Persistence**: **Room Database** (`androidx.room:room-runtime:2.6.1`) with SQLite ORM entities (`MoodEntity`), DAOs (`MoodDao`), and automatic migration from legacy `SharedPreferences`.
+- **Background Operations**: `androidx.work:work-runtime:2.10.0` (`WorkManager`) for customizable daily mood logging reminder notifications.
+- **Biometric Security**: `androidx.biometric:biometric:1.1.0` (`BiometricPrompt`) for Fingerprint / Face Unlock / PIN App Lock.
+- **Widgets**: Native Android App Widget ([MoodWidget.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/MoodWidget.java)).
+
+---
+
+## 3. Directory & File Structure
 
 ```
 mind-tracker/
 ├── app/
-│   ├── build.gradle                   # Module-level build configuration (SDKs, R8, resConfigs)
-│   ├── proguard-rules.pro             # ProGuard / R8 keep rules (including MPAndroidChart rules)
+│   ├── build.gradle                                     # Module-level build script (SDKs, R8, resConfigs)
+│   ├── proguard-rules.pro                               # R8/ProGuard rules (MPAndroidChart & AndroidX keeps)
 │   └── src/
 │       └── main/
-│           ├── AndroidManifest.xml    # App manifest (Activities, Receiver, Permissions)
+│           ├── AndroidManifest.xml                      # App Manifest (Activities, Receivers, Permissions)
 │           ├── java/com/octosync/mindtracker/
-│           │   ├── MainActivity.java        # Host activity with ViewPager, App Lock, TimePicker, Export
-│           │   ├── MainPagerAdapter.java    # ViewPager adapter for tab fragments
-│           │   ├── MoodFragment.java        # Tab 1: Log daily mood, activity tags, and notes
-│           │   ├── InsightsFragment.java    # Tab 2: History log (dates, moods, tags, notes, streak)
-│           │   ├── StatsFragment.java       # Tab 3: Analytics (PieChart & BarChart)
-│           │   ├── MoodButton.java          # Custom animated MaterialButton for mood selection
-│           │   ├── MoodReminderWorker.java  # WorkManager daily reminder notification worker
-│           │   └── MoodWidget.java          # App Widget provider for home screen interactions
+│           │   ├── MainActivity.java                    # Host Activity (Toolbar, ViewPager, Biometrics, Export, Settings)
+│           │   ├── MainPagerAdapter.java                # ViewPager FragmentPagerAdapter (3 tabs)
+│           │   ├── MoodFragment.java                    # Tab 1: Today's Check-in, Intensity Slider, Tags & Quotes
+│           │   ├── InsightsFragment.java                # Tab 2: Streak calculation, total entries & correlation insights
+│           │   ├── StatsFragment.java                   # Tab 3: Weekly PieChart & Monthly BarChart analytics
+│           │   ├── MoodButton.java                      # Custom animated MaterialButton subclass for mood selection
+│           │   ├── MoodReminderWorker.java              # WorkManager Worker for daily reminder notifications
+│           │   ├── MoodWidget.java                      # AppWidgetProvider for home screen widget
+│           │   ├── data/
+│           │   │   ├── MoodEntity.java                  # Room Entity for mood records
+│           │   │   ├── MoodDao.java                     # Room Data Access Object
+│           │   │   ├── AppDatabase.java                 # Room Database instance & SharedPreferences migration
+│           │   │   └── MoodRepository.java              # Data repository wrapping Room operations
+│           │   └── viewmodel/
+│           │       └── MoodViewModel.java               # AndroidViewModel exposing LiveData streams to UI
 │           └── res/
-│               ├── layout/                  # Layout XMLs (activity_main, fragment_*, item_mood_history)
-│               ├── menu/                    # Action bar options menu (main_menu.xml)
-│               ├── values/                  # Colors, dimensions, themes, strings
-│               ├── color/ & color-night/    # State color lists (light & dark mode support)
-│               └── xml/                     # Widget info, backup rules, data extraction rules
+│               ├── layout/
+│               │   ├── activity_main.xml                # Main layout (CoordinatorLayout + AppBarLayout + ViewPager)
+│               │   ├── fragment_mood.xml                # Redesigned Midnight Wellness Home Screen layout
+│               │   ├── fragment_insights.xml            # Insights & history list layout
+│               │   ├── fragment_stats.xml               # Analytics charts layout (PieChart + BarChart)
+│               │   ├── item_mood_history.xml            # History RecyclerView list item
+│               │   └── mood_widget.xml                  # App Widget layout
+│               ├── values/                              # Colors, dimens, strings, themes
+│               └── xml/                                 # Widget info, backup rules, data extraction rules
 ├── gradle/
-│   └── libs.versions.toml             # Version Catalog (AGP, AndroidX, MPAndroidChart, Biometric)
-├── build.gradle                       # Top-level build configuration
-├── settings.gradle                    # Project settings & plugin/repository definitions
-└── CONTEXT.md                         # Primary AI context & developer guidance file
+│   └── libs.versions.toml                               # Dependency catalog
+├── build.gradle                                         # Root Gradle build file
+├── settings.gradle                                      # Gradle repositories & project settings
+└── CONTEXT.md                                           # Primary AI context & project documentation
 ```
 
 ---
 
-## 4. Key Workflows & Features
+## 4. Key Components & Architecture
 
-1. **Logging Moods, Notes & Activity Tags (`MoodFragment.java`)**:
-   - User selects a mood emoji: `Happy`, `Neutral`, `Sad`, `Angry`, `Tired`.
-   - Selects activity/context tags (`Work`, `Exercise`, `Sleep`, `Social`, `Health`, `Relax`).
-   - Inputs optional daily journal note.
-   - Saves timestamps, mood, note, and tags into `SharedPreferences`.
-   - Triggers `AppWidgetManager` broadcast to update `MoodWidget`.
+### A. Redesigned Home Page Check-In ([MoodFragment.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/MoodFragment.java))
+- **Design Aesthetic**: Midnight dark theme (`#0B0E14`), elevated surface cards (`#1C222E`), sage green highlights (`#4EBA88`), and lavender badges.
+- **Core Elements**:
+  - Greeting header with live date badge.
+  - Mood Selector Card (5 expressive emotions: Good, Neutral, Low, Anxious, Tired).
+  - Emotional Intensity Slider Card (Levels 1–10 with live badge).
+  - Influencing Factors Tag Selector (`ChipGroup`).
+  - Private End-to-End Encrypted Note field.
+  - Save Check-in CTA button and micro-affirmation quote card.
 
-2. **Viewing History & Insights (`InsightsFragment.java`)**:
-   - Reads recorded entries, notes, and activity tags from `SharedPreferences`.
-   - Displays formatted history list in a `RecyclerView`.
-   - Calculates logging streaks and most frequent mood states.
-
-3. **Analytics & Charts (`StatsFragment.java`)**:
-   - Computes mood frequency and distributions for current week/month.
-   - Renders interactive `PieChart` and `BarChart` using MPAndroidChart.
-
-4. **Customizable Daily Reminders (`MoodReminderWorker.java` & `MainActivity.java`)**:
-   - Allows users to configure their exact preferred daily notification time via `TimePickerDialog`.
-   - Schedules periodic notification via WorkManager (`ExistingPeriodicWorkPolicy.REPLACE`).
-   - Handles `POST_NOTIFICATIONS` runtime permission check for Android 13+ (API 33+).
-
-5. **Biometric & Passcode App Lock (`MainActivity.java`)**:
-   - Protects private mood records using `BiometricPrompt` (Fingerprint, Face Unlock, or Device PIN).
-   - Toggleable via Options Menu.
-
-6. **Data Export & Report Summary (`MainActivity.java`)**:
-   - Export mood logs as a structured **CSV file** (`Intent.ACTION_CREATE_DOCUMENT`).
-   - Share as a formatted **Text Summary Report** (`Intent.ACTION_SEND` share sheet) for doctors, therapists, or personal archives.
-
-7. **App Widget (`MoodWidget.java`)**:
-   - Home screen widget displaying current mood status and quick action shortcut.
+### B. MVVM & Room Data Layer
+- **[MoodEntity.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/data/MoodEntity.java)**: SQLite table `mood_entries` storing `id`, `timestamp`, `dateKey`, `mood`, `intensity`, `tags`, and `note`.
+- **[MoodDao.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/data/MoodDao.java)**: Provides reactive `LiveData` queries and synchronous lookup methods.
+- **[AppDatabase.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/data/AppDatabase.java)**: Singleton Room database with automated one-time migration from legacy `SharedPreferences`.
+- **[MoodRepository.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/data/MoodRepository.java)**: Clean repository handling background executor threads for database mutations.
+- **[MoodViewModel.java](file:///home/mafuz/Development/Android/mind-tracker/app/src/main/java/com/octosync/mindtracker/viewmodel/MoodViewModel.java)**: Lifecycle-aware ViewModel exposing observable `LiveData<List<MoodEntity>>` streams to fragments.
 
 ---
 
-## 5. Development & AI Best Practices
+## 5. Development & AI Guidelines
 
-When modifying code or creating new features in this project, AI models and developers must adhere to the following rules:
+### A. Java & Code Style
+- Target Java 11 compatibility across all classes.
+- Use explicit nullability annotations (`@NonNull`, `@Nullable`) on lifecycle methods and parameters.
 
-### A. Code Style & Compatibility
-- Write **clean, idiomatic Java** targeting Java 11 compatibility.
-- Use explicit nullability annotations (`@NonNull`, `@Nullable`) on fragment lifecycles and parameter methods.
-- Handle Edge-to-Edge window insets cleanly in activities (`WindowCompat.setDecorFitsSystemWindows`).
+### B. Build Optimization & Verification
 
-### B. Size Optimization & Resources
-- Keep `resourceConfigurations += ["en"]` in `app/build.gradle` to prevent pulling in unused localization string tables from libraries.
-- Prefer **Vector Drawables** (`<vector>`) over raster images where possible.
+Run these Gradle commands to verify edits and builds:
 
-### C. ProGuard / R8 Rules
-- Maintain keep rules in `app/proguard-rules.pro` whenever adding custom UI libraries, charts, or reflection-based dependencies.
-- Verify release builds with `./gradlew app:assembleRelease` and `./gradlew app:bundleRelease`.
+```bash
+# Build Debug APK
+./gradlew app:assembleDebug
 
-### D. Verification Commands
-Always verify changes using Gradle tasks:
-- **Build App Bundle**: `./gradlew app:bundleRelease`
-- **Build Debug APK**: `./gradlew app:assembleDebug`
-- **Run Unit Tests**: `./gradlew test`
-- **Sync Project**: `./gradlew --refresh-dependencies`
+# Run Unit Tests
+./gradlew test
+```

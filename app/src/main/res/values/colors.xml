@@ -1,48 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base colors -->
-    <color name="black">#FF1A1C1E</color>
+    <color name="black">#FF0B0E14</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Modern Soft Palette -->
-    <color name="brand_primary">#6750A4</color>
-    <color name="brand_primary_container">#EADDFF</color>
-    <color name="brand_on_primary_container">#21005D</color>
+    <color name="brand_primary">#4EBA88</color>
+    <color name="brand_primary_container">#1B3D2F</color>
+    <color name="brand_on_primary_container">#D8F3DC</color>
 
-    <color name="brand_secondary">#625B71</color>
-    <color name="brand_secondary_container">#E8DEF8</color>
-    <color name="brand_on_secondary_container">#1D192B</color>
+    <color name="brand_secondary">#8A7CDB</color>
+    <color name="brand_secondary_container">#2A3342</color>
+    <color name="brand_on_secondary_container">#E2E8F0</color>
 
-    <color name="brand_tertiary">#7D5260</color>
-    <color name="brand_tertiary_container">#FFD8E4</color>
-    <color name="brand_on_tertiary_container">#31111D</color>
+    <color name="background">#0B0E14</color>
+    <color name="surface">#12161F</color>
+    <color name="surface_variant">#1C222E</color>
+    <color name="on_surface">#F1F5F9</color>
+    <color name="on_surface_variant">#94A3B8</color>
 
-    <!-- Surface & Background -->
-    <color name="background">#FFFBFE</color>
-    <color name="surface">#FFFBFE</color>
-    <color name="surface_variant">#E7E0EB</color>
-    <color name="on_surface">#1C1B1F</color>
-    <color name="on_surface_variant">#49454F</color>
+    <color name="app_border">#2A3342</color>
+    <color name="app_sage">#4EBA88</color>
+    <color name="app_sage_dark">#3DA675</color>
+    <color name="app_lavender">#8A7CDB</color>
 
     <!-- Mood Specific Colors -->
-    <color name="mood_happy">#FFF9C4</color>
-    <color name="mood_neutral">#E1F5FE</color>
-    <color name="mood_sad">#E8EAF6</color>
-    <color name="mood_angry">#FFEBEE</color>
-    <color name="mood_tired">#F3E5F5</color>
-
-    <!-- Legacy / Compatibility -->
-    <color name="purple_500">#6750A4</color>
-    <color name="purple_100">#EADDFF</color>
-    <color name="purple_900">#21005D</color>
-    <color name="green_500">#4CAF50</color>
-    <color name="green_100">#C8E6C9</color>
-    <color name="green_900">#1B5E20</color>
-    <color name="grey_300">#E0E0E0</color>
-    <color name="grey_800">#424242</color>
-    <color name="surface_light">#FFFBFE</color>
-    <color name="surface_variant_light">#E7E0EB</color>
-    <color name="tab_text_normal">#99FFFFFF</color>
-    <color name="tab_text_selected">#FFFFFFFF</color>
-    <color name="tab_indicator">#FFFFFFFF</color>
+    <color name="mood_happy">#1B3D2F</color>
+    <color name="mood_neutral">#2A3342</color>
+    <color name="mood_sad">#1E293B</color>
+    <color name="mood_angry">#2D1F23</color>
+    <color name="mood_tired">#251F33</color>
 </resources>

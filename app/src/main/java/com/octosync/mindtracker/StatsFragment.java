@@ -1,19 +1,15 @@
 package com.octosync.mindtracker;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.PieChart;
@@ -29,31 +25,31 @@ import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.github.mikephil.charting.formatter.ValueFormatter;
+import com.octosync.mindtracker.data.MoodEntity;
+import com.octosync.mindtracker.viewmodel.MoodViewModel;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public class StatsFragment extends Fragment {
 
-    private static final String TAG = "StatsFragment";
-    private SharedPreferences sharedPreferences;
+    private MoodViewModel moodViewModel;
     private PieChart pieChart;
     private BarChart barChart;
-    private TextView tvDebug;
 
     private final String[] moods = {"Happy", "Neutral", "Sad", "Angry", "Tired"};
     private final String[] moodLabels = {"😊 Happy", "😐 Neutral", "😔 Sad", "😡 Angry", "😴 Tired"};
     private final int[] moodColors = {
-            Color.parseColor("#4CAF50"), // Happy - Green
-            Color.parseColor("#FFC107"), // Neutral - Yellow
-            Color.parseColor("#2196F3"), // Sad - Blue
-            Color.parseColor("#F44336"), // Angry - Red
-            Color.parseColor("#9C27B0")  // Tired - Purple
+            Color.parseColor("#4CAF50"), // Happy
+            Color.parseColor("#FFC107"), // Neutral
+            Color.parseColor("#2196F3"), // Sad
+            Color.parseColor("#F44336"), // Angry
+            Color.parseColor("#9C27B0")  // Tired
     };
 
     @Nullable
@@ -61,31 +57,21 @@ public class StatsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_stats, container, false);
 
-        // Get SharedPreferences - use the same name as MainActivity
-        sharedPreferences = requireActivity().getSharedPreferences("MoodPrefs", Context.MODE_PRIVATE);
+        moodViewModel = new ViewModelProvider(this).get(MoodViewModel.class);
 
         pieChart = view.findViewById(R.id.pieChart);
         barChart = view.findViewById(R.id.barChart);
 
-        // Configure charts
         configurePieChart();
         configureBarChart();
 
+        moodViewModel.getAllEntries().observe(getViewLifecycleOwner(), entries -> {
+            if (entries != null) {
+                loadChartData(entries);
+            }
+        });
+
         return view;
-    }
-
-    @Override
-    public void setUserVisibleHint(boolean isVisibleToUser) {
-        super.setUserVisibleHint(isVisibleToUser);
-        if (isVisibleToUser && isResumed()) {
-            loadChartData();
-        }
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        loadChartData();
     }
 
     private void configurePieChart() {
@@ -137,27 +123,25 @@ public class StatsFragment extends Fragment {
         barChart.setFitBars(true);
     }
 
-    private void loadChartData() {
-        setupWeeklyPieChart();
-        setupMonthlyBarChart();
+    private void loadChartData(List<MoodEntity> allEntries) {
+        setupWeeklyPieChart(allEntries);
+        setupMonthlyBarChart(allEntries);
     }
 
-    private void setupWeeklyPieChart() {
-        Map<String, Integer> weeklyCounts = calculateMoodStats(7);
+    private void setupWeeklyPieChart(List<MoodEntity> allEntries) {
+        Map<String, Integer> weeklyCounts = calculateMoodStats(allEntries, 7);
         ArrayList<PieEntry> entries = new ArrayList<>();
         ArrayList<Integer> colors = new ArrayList<>();
 
-        // Add entries for moods that have data
         for (int i = 0; i < moods.length; i++) {
             String mood = moods[i];
-            int count = weeklyCounts.getOrDefault(mood, 0);
+            int count = weeklyCounts.get(mood);
             if (count > 0) {
                 entries.add(new PieEntry(count, moodLabels[i]));
                 colors.add(moodColors[i]);
             }
         }
 
-        // If no data, show placeholder
         if (entries.isEmpty()) {
             entries.add(new PieEntry(1, "No Data"));
             colors.add(Color.LTGRAY);
@@ -180,14 +164,14 @@ public class StatsFragment extends Fragment {
         pieChart.invalidate();
     }
 
-    private void setupMonthlyBarChart() {
-        Map<String, Integer> monthlyCounts = calculateMoodStats(30);
+    private void setupMonthlyBarChart(List<MoodEntity> allEntries) {
+        Map<String, Integer> monthlyCounts = calculateMoodStats(allEntries, 30);
         ArrayList<BarEntry> entries = new ArrayList<>();
         ArrayList<Integer> colors = new ArrayList<>();
 
         int maxValue = 0;
         for (int i = 0; i < moods.length; i++) {
-            int count = monthlyCounts.getOrDefault(moods[i], 0);
+            int count = monthlyCounts.get(moods[i]);
             entries.add(new BarEntry(i, count));
             colors.add(moodColors[i]);
             if (count > maxValue) maxValue = count;
@@ -212,31 +196,28 @@ public class StatsFragment extends Fragment {
         barChart.invalidate();
     }
 
-    private Map<String, Integer> calculateMoodStats(int days) {
+    private Map<String, Integer> calculateMoodStats(List<MoodEntity> allEntries, int days) {
         Map<String, Integer> counts = new HashMap<>();
-        Calendar calendar = Calendar.getInstance();
-
-        // Initialize counts for all moods to 0
         for (String mood : moods) {
             counts.put(mood, 0);
         }
 
+        Calendar calendar = Calendar.getInstance();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd", Locale.getDefault());
-
-        Log.d(TAG, "Calculating stats for last " + days + " days");
+        List<String> targetDates = new ArrayList<>();
 
         for (int i = 0; i < days; i++) {
-            String dateKey = dateFormat.format(calendar.getTime());
-            String mood = sharedPreferences.getString(dateKey, "");
-
-            if (!mood.isEmpty()) {
-                Log.d(TAG, "Found entry for " + dateKey + ": " + mood);
-                counts.put(mood, counts.getOrDefault(mood, 0) + 1);
-            } else {
-                Log.d(TAG, "No entry for " + dateKey);
-            }
-
+            targetDates.add(dateFormat.format(calendar.getTime()));
             calendar.add(Calendar.DAY_OF_YEAR, -1);
+        }
+
+        for (MoodEntity entry : allEntries) {
+            if (targetDates.contains(entry.getDateKey())) {
+                String mood = entry.getMood();
+                if (counts.containsKey(mood)) {
+                    counts.put(mood, counts.get(mood) + 1);
+                }
+            }
         }
 
         return counts;

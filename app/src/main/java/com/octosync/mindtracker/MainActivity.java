@@ -1,14 +1,22 @@
 package com.octosync.mindtracker;
 
+import android.Manifest;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -16,7 +24,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.browser.customtabs.CustomTabsIntent;
@@ -27,12 +34,12 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.viewpager.widget.ViewPager;
 import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.mikephil.charting.BuildConfig;
-import com.google.android.material.tabs.TabLayout;
+import com.octosync.mindtracker.data.AppDatabase;
+import com.octosync.mindtracker.data.MoodEntity;
 
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -53,8 +60,12 @@ public class MainActivity extends AppCompatActivity {
 
     // ViewPager related
     public ViewPager viewPager;
-    private TabLayout tabLayout;
     private MainPagerAdapter pagerAdapter;
+
+    private LinearLayout tabToday, tabStats, tabHistory;
+    private ImageView iconToday, iconStats, iconHistory;
+    private TextView textToday, textStats, textHistory;
+    private View dotToday, dotStats, dotHistory;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,9 +77,9 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 101);
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
             }
         }
 
@@ -111,42 +122,76 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        // Set up toolbar
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle("MindTracker");
+        ImageButton btnTopSettings = findViewById(R.id.btnTopSettings);
+        if (btnTopSettings != null) {
+            btnTopSettings.setOnClickListener(v -> showTimePickerDialog());
+        }
+
+        tabToday = findViewById(R.id.tabToday);
+        tabStats = findViewById(R.id.tabStats);
+        tabHistory = findViewById(R.id.tabHistory);
+
+        iconToday = findViewById(R.id.iconToday);
+        iconStats = findViewById(R.id.iconStats);
+        iconHistory = findViewById(R.id.iconHistory);
+
+        textToday = findViewById(R.id.textToday);
+        textStats = findViewById(R.id.textStats);
+        textHistory = findViewById(R.id.textHistory);
+
+        dotToday = findViewById(R.id.dotToday);
+        dotStats = findViewById(R.id.dotStats);
+        dotHistory = findViewById(R.id.dotHistory);
+
+        if (tabToday != null) {
+            tabToday.setOnClickListener(v -> viewPager.setCurrentItem(0));
+            tabStats.setOnClickListener(v -> viewPager.setCurrentItem(1));
+            tabHistory.setOnClickListener(v -> viewPager.setCurrentItem(2));
         }
     }
 
     private void setupViewPager() {
         viewPager = findViewById(R.id.viewPager);
-        tabLayout = findViewById(R.id.tabLayout);
 
         pagerAdapter = new MainPagerAdapter(getSupportFragmentManager(),
                 MainPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
         viewPager.setAdapter(pagerAdapter);
 
-        // Connect TabLayout with ViewPager
-        tabLayout.setupWithViewPager(viewPager);
+        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {}
 
-        // Setup tab icons
-        setupTabIcons();
+            @Override
+            public void onPageSelected(int position) {
+                updateBottomTabs(position);
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {}
+        });
+
+        updateBottomTabs(0);
     }
 
-    private void setupTabIcons() {
-        int[] tabIcons = {
-                R.drawable.ic_today,
-                R.drawable.ic_stats,
-                R.drawable.ic_history
-        };
+    private void updateBottomTabs(int position) {
+        if (iconToday == null) return;
+        int activeColor = ContextCompat.getColor(this, R.color.app_sage);
+        int inactiveColor = ContextCompat.getColor(this, R.color.on_surface_variant);
 
-        for (int i = 0; i < tabLayout.getTabCount(); i++) {
-            TabLayout.Tab tab = tabLayout.getTabAt(i);
-            if (tab != null) {
-                tab.setIcon(tabIcons[i]);
-            }
-        }
+        iconToday.setColorFilter(position == 0 ? activeColor : inactiveColor);
+        textToday.setTextColor(position == 0 ? activeColor : inactiveColor);
+        textToday.setTypeface(null, position == 0 ? Typeface.BOLD : Typeface.NORMAL);
+        dotToday.setBackgroundColor(position == 0 ? activeColor : Color.TRANSPARENT);
+
+        iconStats.setColorFilter(position == 1 ? activeColor : inactiveColor);
+        textStats.setTextColor(position == 1 ? activeColor : inactiveColor);
+        textStats.setTypeface(null, position == 1 ? Typeface.BOLD : Typeface.NORMAL);
+        dotStats.setBackgroundColor(position == 1 ? activeColor : Color.TRANSPARENT);
+
+        iconHistory.setColorFilter(position == 2 ? activeColor : inactiveColor);
+        textHistory.setTextColor(position == 2 ? activeColor : inactiveColor);
+        textHistory.setTypeface(null, position == 2 ? Typeface.BOLD : Typeface.NORMAL);
+        dotHistory.setBackgroundColor(position == 2 ? activeColor : Color.TRANSPARENT);
     }
 
     @Override
@@ -190,7 +235,7 @@ public class MainActivity extends AppCompatActivity {
             CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
 
             // Customize the tab (optional)
-            builder.setToolbarColor(ContextCompat.getColor(this, R.color.purple_500));
+            builder.setToolbarColor(ContextCompat.getColor(this, R.color.brand_primary));
             builder.setShowTitle(true);
 
             CustomTabsIntent customTabsIntent = builder.build();
@@ -357,24 +402,13 @@ public class MainActivity extends AppCompatActivity {
         StringBuilder sb = new StringBuilder();
         sb.append("\"Date\",\"Mood\",\"Activities/Tags\",\"Notes\"\n");
 
-        Map<String, ?> allEntries = sharedPreferences.getAll();
-        List<String> dates = new ArrayList<>();
-        for (String key : allEntries.keySet()) {
-            if (key.matches("\\d{4}_\\d{2}_\\d{2}") && allEntries.get(key) instanceof String) {
-                dates.add(key);
-            }
-        }
-        Collections.sort(dates, Collections.reverseOrder());
+        List<MoodEntity> entries = AppDatabase.getDatabase(this).moodDao().getAllEntriesSync();
 
-        for (String dateKey : dates) {
-            String mood = (String) allEntries.get(dateKey);
-            String note = sharedPreferences.getString(dateKey + "_note", "");
-            String tags = sharedPreferences.getString(dateKey + "_tags", "");
-
-            sb.append("\"").append(dateKey.replace("_", "-")).append("\",");
-            sb.append("\"").append(mood != null ? mood : "").append("\",");
-            sb.append("\"").append(tags.replace("\"", "\"\"")).append("\",");
-            sb.append("\"").append(note.replace("\"", "\"\"")).append("\"\n");
+        for (MoodEntity entry : entries) {
+            sb.append("\"").append(entry.getDateKey().replace("_", "-")).append("\",");
+            sb.append("\"").append(entry.getMood()).append("\",");
+            sb.append("\"").append(entry.getTags().replace("\"", "\"\"")).append("\",");
+            sb.append("\"").append(entry.getNote().replace("\"", "\"\"")).append("\"\n");
         }
 
         return sb.toString();
@@ -386,40 +420,29 @@ public class MainActivity extends AppCompatActivity {
         sb.append("Generated: ").append(new SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(new Date())).append("\n");
         sb.append("---------------------------------\n\n");
 
-        Map<String, ?> allEntries = sharedPreferences.getAll();
-        List<String> dates = new ArrayList<>();
-        for (String key : allEntries.keySet()) {
-            if (key.matches("\\d{4}_\\d{2}_\\d{2}") && allEntries.get(key) instanceof String) {
-                dates.add(key);
-            }
-        }
-        Collections.sort(dates, Collections.reverseOrder());
+        List<MoodEntity> entries = AppDatabase.getDatabase(this).moodDao().getAllEntriesSync();
 
-        if (dates.isEmpty()) {
+        if (entries.isEmpty()) {
             sb.append("No mood entries recorded yet.");
         } else {
             SimpleDateFormat storageFormat = new SimpleDateFormat("yyyy_MM_dd", Locale.getDefault());
             SimpleDateFormat displayFormat = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
 
-            for (String dateKey : dates) {
-                String mood = (String) allEntries.get(dateKey);
-                String note = sharedPreferences.getString(dateKey + "_note", "");
-                String tags = sharedPreferences.getString(dateKey + "_tags", "");
-
-                String displayDate = dateKey;
+            for (MoodEntity entry : entries) {
+                String displayDate = entry.getDateKey();
                 try {
-                    Date parsedDate = storageFormat.parse(dateKey);
+                    Date parsedDate = storageFormat.parse(entry.getDateKey());
                     if (parsedDate != null) {
                         displayDate = displayFormat.format(parsedDate);
                     }
                 } catch (Exception ignored) {}
 
-                sb.append("• ").append(displayDate).append(": ").append(mood).append("\n");
-                if (!tags.isEmpty()) {
-                    sb.append("   Tags: ").append(tags).append("\n");
+                sb.append("• ").append(displayDate).append(": ").append(entry.getMood()).append("\n");
+                if (!entry.getTags().isEmpty()) {
+                    sb.append("   Tags: ").append(entry.getTags()).append("\n");
                 }
-                if (!note.isEmpty()) {
-                    sb.append("   Note: “").append(note).append("”\n");
+                if (!entry.getNote().isEmpty()) {
+                    sb.append("   Note: “").append(entry.getNote()).append("”\n");
                 }
                 sb.append("\n");
             }
@@ -430,10 +453,5 @@ public class MainActivity extends AppCompatActivity {
         shareIntent.putExtra(Intent.EXTRA_SUBJECT, "MindTracker Mood Summary");
         shareIntent.putExtra(Intent.EXTRA_TEXT, sb.toString());
         startActivity(Intent.createChooser(shareIntent, "Share Mood Summary"));
-    }
-
-    // Helper method to get SharedPreferences from fragments
-    public SharedPreferences getSharedPrefs() {
-        return sharedPreferences;
     }
 }

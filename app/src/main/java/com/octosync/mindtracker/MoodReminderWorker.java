@@ -5,7 +5,6 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -13,8 +12,12 @@ import androidx.core.app.NotificationCompat;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.octosync.mindtracker.data.AppDatabase;
+import com.octosync.mindtracker.data.MoodEntity;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 public class MoodReminderWorker extends Worker {
@@ -28,11 +31,12 @@ public class MoodReminderWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        // Check if mood is already stored for today
-        SharedPreferences sharedPreferences = getApplicationContext().getSharedPreferences("MoodPrefs", Context.MODE_PRIVATE);
+        // Check if mood is already stored for today in Room
+        AppDatabase db = AppDatabase.getDatabase(getApplicationContext());
         String todayDate = new SimpleDateFormat("yyyy_MM_dd", Locale.getDefault()).format(new Date());
+        List<MoodEntity> entries = db.moodDao().getEntriesForDateSync(todayDate);
 
-        if (sharedPreferences.contains(todayDate)) {
+        if (!entries.isEmpty()) {
             // Mood already stored, skip notification
             return Result.success();
         }
