@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Draft translation: needs review by a native speaker before launch -->
+<resources>
+    <string name="mood_good">अच्छा</string>
+    <string name="mood_okay">ठीक-ठाक</string>
+    <string name="mood_tired">थका हुआ</string>
+    <string name="mood_low">उदास</string>
+    <string name="mood_anxious">बेचैन</string>
+
+    <string name="influence_work">काम</string>
+    <string name="influence_study">पढ़ाई</string>
+    <string name="influence_family">परिवार</string>
+    <string name="influence_social">दोस्त</string>
+    <string name="influence_exercise">व्यायाम</string>
+    <string name="influence_sleep">नींद</string>
+    <string name="influence_health">सेहत</string>
+    <string name="influence_relaxation">आराम</string>
+    <string name="influence_hobbies">शौक</string>
+    <string name="influence_weather">मौसम</string>
+
+    <string name="tab_today">आज</string>
+    <string name="tab_insights">इनसाइट्स</string>
+    <string name="tab_journal">जर्नल</string>
+    <string name="back">वापस</string>
+
+    <string name="save">सेव करें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="edit">बदलें</string>
+    <string name="delete">हटाएं</string>
+    <string name="undo">पहले जैसा करें</string>
+    <string name="not_logged">दर्ज नहीं किया</string>
+    <string name="error_no_browser">कोई ब्राउज़र ऐप नहीं मिला</string>
+    <string name="share_chooser_title">इससे शेयर करें</string>
+
+    <string name="greeting_morning">सुप्रभात</string>
+    <string name="greeting_afternoon">नमस्ते</string>
+    <string name="greeting_evening">शुभ संध्या</string>
+    <string name="greeting_night">नमस्ते, रात के साथी</string>
+    <string name="greeting_morning_name">सुप्रभात, %1$s</string>
+    <string name="greeting_afternoon_name">नमस्ते, %1$s</string>
+    <string name="greeting_evening_name">शुभ संध्या, %1$s</string>
+    <string name="greeting_night_name">नमस्ते, %1$s</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s दिन की स्ट्रीक</item>
+        <item quantity="other">%1$s दिनों की स्ट्रीक</item>
+    </plurals>
+    <string name="streak_start">आज ही अपनी स्ट्रीक शुरू करें</string>
+    <string name="checkin_title">आप कैसा महसूस कर रहे हैं?</string>
+    <string name="checkin_edit_title">आज का चेक-इन अपडेट करें</string>
+    <string name="checkin_for_date">%1$s का चेक-इन</string>
+    <string name="checkin_mood_subtitle">जो मूड सबसे सही लगे, वह चुनें</string>
+    <string name="intensity_title">तीव्रता</string>
+    <string name="intensity_subtitle">यह एहसास कितना गहरा है?</string>
+    <string name="intensity_value">%1$s/10</string>
+    <string name="intensity_mild">हल्का</string>
+    <string name="intensity_moderate">मध्यम</string>
+    <string name="intensity_intense">तेज़</string>
+    <string name="influences_title">आप पर किसका असर है?</string>
+    <string name="influences_subtitle">जितने लागू हों, सब चुनें</string>
+    <string name="note_private_label">निजी नोट · इसी डिवाइस पर रहता है</string>
+    <string name="note_placeholder">मन की बात लिख डालें…</string>
+    <string name="note_counter">%1$s / %2$s</string>
+    <string name="save_checkin">चेक-इन सेव करें</string>
+    <string name="today_logged_label">आज का चेक-इन</string>
+    <string name="see_insights">इनसाइट्स देखें</string>
+    <string name="saved_good">सेव हो गया। मुस्कुराते रहिए! 😊</string>
+    <string name="saved_okay">सेव हो गया। सामान्य दिन भी मायने रखते हैं। 🙂</string>
+    <string name="saved_tired">सेव हो गया। खुद पर नरमी रखें और आराम करें। 😴</string>
+    <string name="saved_low">सेव हो गया। कल एक नई शुरुआत है। 💙</string>
+    <string name="saved_anxious">सेव हो गया। एक धीमी, गहरी साँस लें। 🌿</string>
+    <string-array name="affirmations">
+        <item>हर दिन एक नई शुरुआत है।</item>
+        <item>छोटे कदम भी आगे ही ले जाते हैं।</item>
+        <item>आपकी भावनाएँ सच्ची हैं, और यह दौर भी गुज़र जाएगा।</item>
+        <item>परफेक्शन नहीं, प्रगति।</item>
+        <item>आप जितना सोचते हैं, उससे बेहतर कर रहे हैं।</item>
+        <item>आराम करना भी ज़रूरी काम है।</item>
+        <item>अपनी भावनाओं को पहचानना ही खुद की देखभाल है।</item>
+    </string-array>
+
+    <string name="insights_title">इनसाइट्स</string>
+    <string name="insights_subtitle">आपके मन के पैटर्न</string>
+    <string name="share_summary">सारांश शेयर करें</string>
+    <string name="period_week">हफ़्ता</string>
+    <string name="period_month">महीना</string>
+    <string name="period_year">साल</string>
+    <string name="period_all">सभी</string>
+    <string name="period_week_long">पिछले 7 दिनों</string>
+    <string name="period_month_long">पिछले 30 दिनों</string>
+    <string name="period_year_long">पिछले 12 महीनों</string>
+    <string name="period_all_long">शुरुआत से अब तक</string>
+    <string name="insights_empty_title">आपकी इनसाइट्स यहीं से शुरू होती हैं</string>
+    <string name="insights_empty_period_title">इस अवधि में कोई चेक-इन नहीं</string>
+    <string name="insights_empty_body">कुछ दिन अपना मूड दर्ज करें, Mind Tracker आपके पैटर्न दिखाएगा।</string>
+    <string name="checkin_now">अभी चेक-इन करें</string>
+    <string name="stat_checkins">चेक-इन</string>
+    <string name="stat_average">औसत मूड</string>
+    <string name="stat_current_streak">मौजूदा स्ट्रीक</string>
+    <string name="stat_best_streak">सबसे लंबी स्ट्रीक</string>
+    <string name="avg_mood_value">%1$s/5</string>
+    <string name="mood_mix_title">मूड का मिश्रण</string>
+    <string name="mood_mix_subtitle">हर मूड कितनी बार आया</string>
+    <string name="legend_value">%1$s · %2$d%%</string>
+    <string name="trend_title">मूड का रुझान</string>
+    <string name="trend_subtitle">समय के साथ आपका मूड कैसे बदला</string>
+    <string name="trend_need_more">रुझान देखने के लिए कम से कम दो दिन दर्ज करें।</string>
+    <plurals name="trend_content_description">
+        <item quantity="one">मूड रुझान चार्ट, %1$d डेटा पॉइंट</item>
+        <item quantity="other">मूड रुझान चार्ट, %1$d डेटा पॉइंट</item>
+    </plurals>
+    <string name="top_booster">सबसे ज़्यादा मूड बढ़ाने वाला</string>
+    <string name="top_drain">सबसे ज़्यादा मूड गिराने वाला</string>
+    <string name="booster_body">इन दिनों आपका मूड औसतन %1$s अंक ऊँचा रहता है (%2$s चेक-इन के आधार पर)।</string>
+    <string name="drain_body">इन दिनों आपका मूड औसतन %1$s अंक नीचे रहता है (%2$s चेक-इन के आधार पर)।</string>
+    <string name="influences_tip">चेक-इन करते समय बताएं कि आपके मूड पर किसका असर है। कुछ दिनों बाद Mind Tracker दिखाएगा कि क्या आपको ऊपर उठाता है और क्या नीचे खींचता है।</string>
+
+    <string name="journal_title">जर्नल</string>
+    <plurals name="entries_count">
+        <item quantity="one">%1$s एंट्री</item>
+        <item quantity="other">%1$s एंट्री</item>
+    </plurals>
+    <string name="calendar_hint">कोई दिन देखने या छूटा हुआ चेक-इन जोड़ने के लिए उस पर टैप करें।</string>
+    <string name="previous_month">पिछला महीना</string>
+    <string name="next_month">अगला महीना</string>
+    <string name="filter_all">सभी</string>
+    <string name="journal_empty_title">अभी यहाँ कुछ नहीं है</string>
+    <string name="journal_empty_body">इस महीने की एंट्री यहाँ दिखेंगी। जोड़ने के लिए कैलेंडर में किसी दिन पर टैप करें।</string>
+    <string name="entry_deleted">एंट्री हटा दी गई</string>
+    <string name="entry_saved">चेक-इन सेव हो गया</string>
+
+    <string name="onboarding_skip">छोड़ें</string>
+    <string name="onboarding_next">आगे</string>
+    <string name="onboarding_start">शुरू करें</string>
+    <string name="onboarding_1_title">अपने मन को समझें</string>
+    <string name="onboarding_1_body">रोज़ सिर्फ़ 10 सेकंड का चेक-इन बताता है कि क्या आपको खुश रखता है और क्या बोझिल बनाता है।</string>
+    <string name="onboarding_2_title">पूरी तरह निजी</string>
+    <string name="onboarding_2_body">न अकाउंट, न क्लाउड। आपका जर्नल आपके फ़ोन पर ही रहता है, और आप इसे फ़िंगरप्रिंट या फ़ेस से लॉक कर सकते हैं।</string>
+    <string name="onboarding_3_title">इसे आदत बनाएं</string>
+    <string name="onboarding_3_body">हम दिन में एक हल्का रिमाइंडर भेजेंगे, वह भी तभी जब आपने चेक-इन न किया हो।</string>
+    <string name="onboarding_name_label">हम आपको किस नाम से बुलाएँ? (वैकल्पिक)</string>
+    <string name="onboarding_reminder_label">रोज़ का रिमाइंडर</string>
+    <string name="onboarding_reminder_hint">बदलने के लिए टैप करें</string>
+
+    <string name="lock_title">Mind Tracker लॉक है</string>
+    <string name="lock_body">आपका जर्नल निजी है। आगे बढ़ने के लिए अनलॉक करें।</string>
+    <string name="unlock">अनलॉक</string>
+    <string name="lock_prompt_title">Mind Tracker अनलॉक करें</string>
+    <string name="lock_prompt_subtitle">अपना निजी जर्नल खोलने के लिए पहचान की पुष्टि करें</string>
+
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_group_you">आप</string>
+    <string name="settings_group_reminders">रिमाइंडर</string>
+    <string name="settings_group_privacy">निजता और सुरक्षा</string>
+    <string name="settings_group_appearance">रूप-रंग</string>
+    <string name="settings_group_data">आपका डेटा</string>
+    <string name="settings_group_support">सहायता</string>
+    <string name="settings_name">आपका नाम</string>
+    <string name="settings_name_empty">सेट नहीं है</string>
+    <string name="settings_daily_reminder">रोज़ का रिमाइंडर</string>
+    <string name="settings_daily_reminder_hint">चेक-इन हो जाने पर अपने-आप छूट जाता है</string>
+    <string name="settings_reminder_time">रिमाइंडर का समय</string>
+    <string name="reminder_set">रिमाइंडर %1$s पर सेट हुआ</string>
+    <string name="notifications_denied">नोटिफ़िकेशन बंद हैं। आप इन्हें सिस्टम सेटिंग्स में चालू कर सकते हैं।</string>
+    <string name="settings_app_lock">ऐप लॉक</string>
+    <string name="settings_app_lock_hint">फ़िंगरप्रिंट, फ़ेस या स्क्रीन लॉक</string>
+    <string name="app_lock_unavailable">पहले अपने डिवाइस पर स्क्रीन लॉक सेट करें।</string>
+    <string name="settings_privacy_choices">निजता विकल्प</string>
+    <string name="settings_privacy_choices_hint">विज्ञापन निजीकरण की सहमति प्रबंधित करें</string>
+    <string name="settings_privacy_policy">निजता नीति</string>
+    <string name="settings_theme">थीम</string>
+    <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="theme_light">लाइट</string>
+    <string name="theme_dark">डार्क</string>
+    <string name="settings_language">भाषा</string>
+    <string name="language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_export_csv">CSV के रूप में एक्सपोर्ट करें</string>
+    <string name="settings_export_csv_hint">अपना जर्नल Excel या Google Sheets में खोलें</string>
+    <string name="export_success">जर्नल एक्सपोर्ट हो गया</string>
+    <string name="export_failed">एक्सपोर्ट नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="settings_share_summary">मूड सारांश शेयर करें</string>
+    <string name="settings_share_summary_hint">सिर्फ़ मूड, आपके नोट कभी नहीं</string>
+    <string name="settings_delete_all">सारा डेटा हटाएं</string>
+    <string name="settings_delete_all_hint">हर चेक-इन हमेशा के लिए मिटाएं</string>
+    <string name="delete_all_title">सभी चेक-इन हटाएं?</string>
+    <string name="delete_all_body">इससे इस डिवाइस से आपका पूरा जर्नल हमेशा के लिए मिट जाएगा। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="data_deleted">सभी चेक-इन हटा दिए गए</string>
+    <string name="settings_crisis">अभी मदद चाहिए?</string>
+    <string name="settings_crisis_hint">अपने देश की मुफ़्त, गोपनीय हेल्पलाइन खोजें</string>
+    <string name="settings_rate">Mind Tracker को रेट करें</string>
+    <string name="settings_rate_hint">ऐप पसंद आया? आपका रिव्यू दूसरों की मदद करता है</string>
+    <string name="settings_about">परिचय</string>
+    <string name="settings_about_version">वर्ज़न %1$s · OctoSync Software</string>
+    <string name="medical_disclaimer">Mind Tracker आत्म-चिंतन का एक टूल है, कोई चिकित्सा उपकरण नहीं, और यह निदान या इलाज नहीं करता। संकट की स्थिति में स्थानीय आपातकालीन सेवा या क्राइसिस हेल्पलाइन से संपर्क करें।</string>
+
+    <string name="share_header">%1$s में मेरा मूड 🧠</string>
+    <string name="share_average">औसत मूड: %1$s %2$s/5</string>
+    <string name="share_footer">Mind Tracker से ट्रैक किया: %1$s</string>
+
+    <string name="reminder_title">आज आप कैसा महसूस कर रहे हैं?</string>
+    <string name="reminder_channel_name">रोज़ का चेक-इन</string>
+    <string name="reminder_channel_description">मूड दर्ज करने के लिए दिन में एक हल्का रिमाइंडर</string>
+    <string-array name="reminder_prompts">
+        <item>10 सेकंड निकालकर खुद से हाल पूछिए।</item>
+        <item>एक छोटा-सा चेक-इन आपकी स्ट्रीक बनाए रखता है।</item>
+        <item>एक पल रुकिए। आज का दिन कैसा रहा?</item>
+    </string-array>
+
+    <string name="widget_name">मूड चेक-इन</string>
+    <string name="widget_description">एक टैप में मूड दर्ज करें</string>
+    <string name="widget_title_today">आज</string>
+    <string name="widget_prompt">आप कैसा महसूस कर रहे हैं?</string>
+    <string name="widget_tap_to_open">जर्नल खोलने के लिए टैप करें</string>
+</resources>

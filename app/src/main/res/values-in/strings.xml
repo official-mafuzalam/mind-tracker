@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Draft translation (Indonesian): needs review by a native speaker before launch -->
+<resources>
+    <string name="mood_good">Baik</string>
+    <string name="mood_okay">Biasa</string>
+    <string name="mood_tired">Lelah</string>
+    <string name="mood_low">Sedih</string>
+    <string name="mood_anxious">Cemas</string>
+
+    <string name="influence_work">Pekerjaan</string>
+    <string name="influence_study">Belajar</string>
+    <string name="influence_family">Keluarga</string>
+    <string name="influence_social">Teman</string>
+    <string name="influence_exercise">Olahraga</string>
+    <string name="influence_sleep">Tidur</string>
+    <string name="influence_health">Kesehatan</string>
+    <string name="influence_relaxation">Relaksasi</string>
+    <string name="influence_hobbies">Hobi</string>
+    <string name="influence_weather">Cuaca</string>
+
+    <string name="tab_today">Hari ini</string>
+    <string name="tab_insights">Wawasan</string>
+    <string name="tab_journal">Jurnal</string>
+    <string name="back">Kembali</string>
+
+    <string name="save">Simpan</string>
+    <string name="cancel">Batal</string>
+    <string name="edit">Ubah</string>
+    <string name="delete">Hapus</string>
+    <string name="undo">Urungkan</string>
+    <string name="not_logged">Belum dicatat</string>
+    <string name="error_no_browser">Aplikasi browser tidak ditemukan</string>
+    <string name="share_chooser_title">Bagikan lewat</string>
+
+    <string name="greeting_morning">Selamat pagi</string>
+    <string name="greeting_afternoon">Selamat siang</string>
+    <string name="greeting_evening">Selamat malam</string>
+    <string name="greeting_night">Halo, si burung hantu</string>
+    <string name="greeting_morning_name">Selamat pagi, %1$s</string>
+    <string name="greeting_afternoon_name">Selamat siang, %1$s</string>
+    <string name="greeting_evening_name">Selamat malam, %1$s</string>
+    <string name="greeting_night_name">Halo, %1$s</string>
+    <plurals name="streak_days">
+        <item quantity="other">Runtunan %1$s hari</item>
+    </plurals>
+    <string name="streak_start">Mulai runtunanmu hari ini</string>
+    <string name="checkin_title">Bagaimana perasaanmu?</string>
+    <string name="checkin_edit_title">Perbarui check-in hari ini</string>
+    <string name="checkin_for_date">Check-in untuk %1$s</string>
+    <string name="checkin_mood_subtitle">Pilih suasana hati yang paling pas</string>
+    <string name="intensity_title">Intensitas</string>
+    <string name="intensity_subtitle">Seberapa kuat perasaan ini?</string>
+    <string name="intensity_value">%1$s/10</string>
+    <string name="intensity_mild">Ringan</string>
+    <string name="intensity_moderate">Sedang</string>
+    <string name="intensity_intense">Kuat</string>
+    <string name="influences_title">Apa yang memengaruhimu?</string>
+    <string name="influences_subtitle">Pilih semua yang sesuai</string>
+    <string name="note_private_label">Catatan pribadi · tetap di perangkat ini</string>
+    <string name="note_placeholder">Tulis pikiran singkat…</string>
+    <string name="note_counter">%1$s / %2$s</string>
+    <string name="save_checkin">Simpan check-in</string>
+    <string name="today_logged_label">Check-in hari ini</string>
+    <string name="see_insights">Lihat wawasan</string>
+    <string name="saved_good">Tersimpan. Pertahankan senyummu! 😊</string>
+    <string name="saved_okay">Tersimpan. Hari yang tenang juga berarti. 🙂</string>
+    <string name="saved_tired">Tersimpan. Bersikap lembutlah pada diri sendiri dan istirahat. 😴</string>
+    <string name="saved_low">Tersimpan. Besok adalah awal yang baru. 💙</string>
+    <string name="saved_anxious">Tersimpan. Coba tarik napas dalam perlahan. 🌿</string>
+    <string-array name="affirmations">
+        <item>Setiap hari adalah awal yang baru.</item>
+        <item>Langkah kecil tetap membawamu maju.</item>
+        <item>Perasaanmu valid, dan semuanya akan berlalu.</item>
+        <item>Kemajuan, bukan kesempurnaan.</item>
+        <item>Kamu lebih hebat dari yang kamu kira.</item>
+        <item>Istirahat juga produktif.</item>
+        <item>Menyadari perasaanmu sudah merupakan perawatan diri.</item>
+    </string-array>
+
+    <string name="insights_title">Wawasan</string>
+    <string name="insights_subtitle">Pikiranmu dalam pola</string>
+    <string name="share_summary">Bagikan ringkasan</string>
+    <string name="period_week">Minggu</string>
+    <string name="period_month">Bulan</string>
+    <string name="period_year">Tahun</string>
+    <string name="period_all">Semua</string>
+    <string name="period_week_long">7 hari terakhir</string>
+    <string name="period_month_long">30 hari terakhir</string>
+    <string name="period_year_long">12 bulan terakhir</string>
+    <string name="period_all_long">sepanjang waktu</string>
+    <string name="insights_empty_title">Wawasanmu dimulai di sini</string>
+    <string name="insights_empty_period_title">Tidak ada check-in di periode ini</string>
+    <string name="insights_empty_body">Catat suasana hatimu selama beberapa hari dan Mind Tracker akan menunjukkan polamu.</string>
+    <string name="checkin_now">Check-in sekarang</string>
+    <string name="stat_checkins">Check-in</string>
+    <string name="stat_average">Rata-rata suasana hati</string>
+    <string name="stat_current_streak">Runtunan saat ini</string>
+    <string name="stat_best_streak">Runtunan terbaik</string>
+    <string name="avg_mood_value">%1$s/5</string>
+    <string name="mood_mix_title">Campuran suasana hati</string>
+    <string name="mood_mix_subtitle">Seberapa sering kamu merasakan masing-masing</string>
+    <string name="legend_value">%1$s · %2$d%%</string>
+    <string name="trend_title">Tren suasana hati</string>
+    <string name="trend_subtitle">Bagaimana suasana hatimu berubah dari waktu ke waktu</string>
+    <string name="trend_need_more">Catat minimal dua hari untuk melihat trenmu.</string>
+    <plurals name="trend_content_description">
+        <item quantity="other">Grafik tren suasana hati dengan %1$d titik data</item>
+    </plurals>
+    <string name="top_booster">PENAMBAH SEMANGAT TERBESAR</string>
+    <string name="top_drain">PENGURAS SEMANGAT TERBESAR</string>
+    <string name="booster_body">Suasana hatimu %1$s poin lebih tinggi di hari-hari ini (dari %2$s check-in).</string>
+    <string name="drain_body">Suasana hatimu %1$s poin lebih rendah di hari-hari ini (dari %2$s check-in).</string>
+    <string name="influences_tip">Tandai hal yang memengaruhi suasana hatimu saat check-in. Setelah beberapa hari, Mind Tracker akan menunjukkan apa yang membuatmu semangat dan apa yang menguras energimu.</string>
+
+    <string name="journal_title">Jurnal</string>
+    <plurals name="entries_count">
+        <item quantity="other">%1$s catatan</item>
+    </plurals>
+    <string name="calendar_hint">Ketuk hari untuk melihatnya, atau untuk menambah check-in yang terlewat.</string>
+    <string name="previous_month">Bulan sebelumnya</string>
+    <string name="next_month">Bulan berikutnya</string>
+    <string name="filter_all">Semua</string>
+    <string name="journal_empty_title">Belum ada apa-apa</string>
+    <string name="journal_empty_body">Catatan bulan ini akan muncul di sini. Ketuk hari di kalender untuk menambahkan.</string>
+    <string name="entry_deleted">Catatan dihapus</string>
+    <string name="entry_saved">Check-in tersimpan</string>
+
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Lanjut</string>
+    <string name="onboarding_start">Mulai</string>
+    <string name="onboarding_1_title">Pahami pikiranmu</string>
+    <string name="onboarding_1_body">Check-in harian 10 detik menunjukkan apa yang membuatmu semangat dan apa yang membebanimu.</string>
+    <string name="onboarding_2_title">Pribadi sejak awal</string>
+    <string name="onboarding_2_body">Tanpa akun, tanpa cloud. Jurnalmu tetap di ponselmu, dan bisa dikunci dengan sidik jari atau wajah.</string>
+    <string name="onboarding_3_title">Jadikan kebiasaan</string>
+    <string name="onboarding_3_body">Kami akan mengirim satu pengingat lembut sehari, hanya jika kamu belum check-in.</string>
+    <string name="onboarding_name_label">Mau dipanggil apa? (opsional)</string>
+    <string name="onboarding_reminder_label">Pengingat harian</string>
+    <string name="onboarding_reminder_hint">Ketuk untuk mengubah</string>
+
+    <string name="lock_title">Mind Tracker terkunci</string>
+    <string name="lock_body">Jurnalmu bersifat pribadi. Buka kunci untuk melanjutkan.</string>
+    <string name="unlock">Buka kunci</string>
+    <string name="lock_prompt_title">Buka kunci Mind Tracker</string>
+    <string name="lock_prompt_subtitle">Konfirmasi bahwa ini kamu untuk membuka jurnal pribadimu</string>
+
+    <string name="settings_title">Setelan</string>
+    <string name="settings_group_you">Kamu</string>
+    <string name="settings_group_reminders">Pengingat</string>
+    <string name="settings_group_privacy">Privasi &amp; keamanan</string>
+    <string name="settings_group_appearance">Tampilan</string>
+    <string name="settings_group_data">Datamu</string>
+    <string name="settings_group_support">Bantuan</string>
+    <string name="settings_name">Namamu</string>
+    <string name="settings_name_empty">Belum diatur</string>
+    <string name="settings_daily_reminder">Pengingat harian</string>
+    <string name="settings_daily_reminder_hint">Otomatis dilewati jika kamu sudah check-in</string>
+    <string name="settings_reminder_time">Waktu pengingat</string>
+    <string name="reminder_set">Pengingat diatur pukul %1$s</string>
+    <string name="notifications_denied">Notifikasi nonaktif. Kamu bisa mengizinkannya di setelan sistem.</string>
+    <string name="settings_app_lock">Kunci aplikasi</string>
+    <string name="settings_app_lock_hint">Sidik jari, wajah, atau kunci layar</string>
+    <string name="app_lock_unavailable">Atur kunci layar di perangkatmu terlebih dahulu.</string>
+    <string name="settings_privacy_choices">Pilihan privasi</string>
+    <string name="settings_privacy_choices_hint">Kelola persetujuan iklan yang dipersonalisasi</string>
+    <string name="settings_privacy_policy">Kebijakan privasi</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Default sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="language_system">Default sistem</string>
+    <string name="settings_export_csv">Ekspor sebagai CSV</string>
+    <string name="settings_export_csv_hint">Buka jurnalmu di Excel atau Google Sheets</string>
+    <string name="export_success">Jurnal diekspor</string>
+    <string name="export_failed">Ekspor gagal. Coba lagi.</string>
+    <string name="settings_share_summary">Bagikan ringkasan suasana hati</string>
+    <string name="settings_share_summary_hint">Hanya suasana hati, catatanmu tidak pernah dibagikan</string>
+    <string name="settings_delete_all">Hapus semua data</string>
+    <string name="settings_delete_all_hint">Hapus permanen setiap check-in</string>
+    <string name="delete_all_title">Hapus semua check-in?</string>
+    <string name="delete_all_body">Ini akan menghapus seluruh jurnalmu dari perangkat ini secara permanen. Tidak bisa dibatalkan.</string>
+    <string name="data_deleted">Semua check-in dihapus</string>
+    <string name="settings_crisis">Butuh bantuan sekarang?</string>
+    <string name="settings_crisis_hint">Temukan layanan dukungan gratis dan rahasia di negaramu</string>
+    <string name="settings_rate">Beri nilai Mind Tracker</string>
+    <string name="settings_rate_hint">Suka aplikasinya? Ulasanmu membantu orang lain menemukannya</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_about_version">Versi %1$s · OctoSync Software</string>
+    <string name="medical_disclaimer">Mind Tracker adalah alat refleksi diri, bukan perangkat medis, dan tidak memberikan diagnosis atau pengobatan. Jika kamu dalam krisis, hubungi layanan darurat setempat atau layanan krisis.</string>
+
+    <string name="share_header">Suasana hatiku selama %1$s 🧠</string>
+    <string name="share_average">Rata-rata suasana hati: %1$s %2$s/5</string>
+    <string name="share_footer">Dicatat dengan Mind Tracker: %1$s</string>
+
+    <string name="reminder_title">Bagaimana perasaanmu hari ini?</string>
+    <string name="reminder_channel_name">Check-in harian</string>
+    <string name="reminder_channel_description">Satu pengingat lembut sehari untuk mencatat suasana hati</string>
+    <string-array name="reminder_prompts">
+        <item>Luangkan 10 detik untuk menyapa dirimu.</item>
+        <item>Check-in singkat menjaga runtunanmu.</item>
+        <item>Berhenti sejenak. Bagaimana harimu?</item>
+    </string-array>
+
+    <string name="widget_name">Check-in suasana hati</string>
+    <string name="widget_description">Catat suasana hati dengan satu ketukan</string>
+    <string name="widget_title_today">Hari ini</string>
+    <string name="widget_prompt">Bagaimana perasaanmu?</string>
+    <string name="widget_tap_to_open">Ketuk untuk membuka jurnal</string>
+</resources>

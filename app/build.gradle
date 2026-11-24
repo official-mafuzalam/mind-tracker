@@ -1,33 +1,81 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
+
+// ---- Release configuration (never commit real values) --------------------------------------
+// Put these in ~/.gradle/gradle.properties or pass as -P / environment variables:
+//   MINDTRACKER_ADMOB_APP_ID, MINDTRACKER_ADMOB_BANNER_ID
+//   MINDTRACKER_KEYSTORE_FILE, MINDTRACKER_KEYSTORE_PASSWORD, MINDTRACKER_KEY_ALIAS, MINDTRACKER_KEY_PASSWORD
+def secret = { String name -> (project.findProperty(name) ?: System.getenv(name))?.toString() }
+
+// Google's public test IDs (safe for development, earn nothing).
+def TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+def TEST_ADMOB_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
+def releaseAdmobAppId = secret("MINDTRACKER_ADMOB_APP_ID") ?: TEST_ADMOB_APP_ID
+def releaseAdmobBannerId = secret("MINDTRACKER_ADMOB_BANNER_ID") ?: TEST_ADMOB_BANNER_ID
+def keystoreFile = secret("MINDTRACKER_KEYSTORE_FILE")
 
 android {
     namespace 'com.octosync.mindtracker'
-    compileSdk libs.versions.compileSdk.get().toInteger()  // This will be 36
+    compileSdk libs.versions.compileSdk.get().toInteger()
 
     defaultConfig {
         applicationId "com.octosync.mindtracker"
         minSdk libs.versions.minSdk.get().toInteger()
-        targetSdk libs.versions.targetSdk.get().toInteger()  // This will be 36
-        versionCode 5
-        versionName "1.0.4"
+        targetSdk libs.versions.targetSdk.get().toInteger()
+        versionCode 6
+        versionName "2.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += ["en"]
+        // Launch languages. Keep in sync with values-* folders and SupportedLanguages.kt
+        resourceConfigurations += ["en", "bn", "hi", "es", "pt", "in", "ar"]
+    }
+
+    androidResources {
+        // Generates locales_config.xml so Android 13+ shows the per-app language picker
+        generateLocaleConfig true
+    }
+
+    signingConfigs {
+        if (keystoreFile != null) {
+            release {
+                storeFile file(keystoreFile)
+                storePassword secret("MINDTRACKER_KEYSTORE_PASSWORD")
+                keyAlias secret("MINDTRACKER_KEY_ALIAS")
+                keyPassword secret("MINDTRACKER_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: TEST_ADMOB_APP_ID]
+            buildConfigField "String", "ADMOB_BANNER_ID", "\"${TEST_ADMOB_BANNER_ID}\""
+        }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            manifestPlaceholders = [admobAppId: releaseAdmobAppId]
+            buildConfigField "String", "ADMOB_BANNER_ID", "\"${releaseAdmobBannerId}\""
+            if (keystoreFile != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
+        coreLibraryDesugaringEnabled true
+    }
+
+    buildFeatures {
+        compose true
+        buildConfig true
     }
 
     packagingOptions {
@@ -41,29 +89,63 @@ android {
     }
 }
 
+if (releaseAdmobAppId == TEST_ADMOB_APP_ID) {
+    logger.warn("Mind Tracker: release build is using AdMob TEST ids. Set MINDTRACKER_ADMOB_APP_ID / MINDTRACKER_ADMOB_BANNER_ID before publishing.")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
+    coreLibraryDesugaring libs.desugar.jdk.libs
+
     // AndroidX Core
-    implementation libs.androidx.core
+    implementation libs.androidx.core.ktx
     implementation libs.appcompat
     implementation libs.material
-    implementation libs.activity
-    implementation libs.fragment
-    implementation libs.constraintlayout
-    implementation libs.androidx.viewpager
     implementation libs.androidx.browser
-    implementation libs.androidx.work
+    implementation libs.androidx.splashscreen
+    implementation libs.androidx.work.ktx
     implementation libs.androidx.biometric
+    implementation libs.androidx.datastore.preferences
+
+    // Compose
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.ui.graphics
+    implementation libs.compose.ui.tooling.preview
+    implementation libs.compose.foundation
+    implementation libs.compose.material3
+    implementation libs.compose.material.icons.extended
+    implementation libs.activity.compose
+    implementation libs.navigation.compose
+    debugImplementation libs.compose.ui.tooling
+
+    // Lifecycle
+    implementation libs.lifecycle.viewmodel.compose
+    implementation libs.lifecycle.runtime.compose
+    implementation libs.lifecycle.process
+
+    // Home screen widget
+    implementation libs.glance.appwidget
+    implementation libs.glance.material3
 
     // Room Database
     implementation libs.room.runtime
-    annotationProcessor libs.room.compiler
+    implementation libs.room.ktx
+    ksp libs.room.compiler
 
-    // Lifecycle (ViewModel & LiveData)
-    implementation libs.lifecycle.viewmodel
-    implementation libs.lifecycle.livedata
-
-    // Charts
-    implementation libs.mpandroidchart
+    // Monetization & growth
+    implementation libs.play.services.ads
+    implementation libs.ump
+    implementation libs.play.review
 
     // Testing
     testImplementation libs.junit

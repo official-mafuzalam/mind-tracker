@@ -1,31 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF0B0E14</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Brand -->
+    <color name="brand_sage">#4EBA88</color>
+    <color name="brand_lavender">#8A7CDB</color>
 
-    <color name="brand_primary">#4EBA88</color>
-    <color name="brand_primary_container">#1B3D2F</color>
-    <color name="brand_on_primary_container">#D8F3DC</color>
-
-    <color name="brand_secondary">#8A7CDB</color>
-    <color name="brand_secondary_container">#2A3342</color>
-    <color name="brand_on_secondary_container">#E2E8F0</color>
-
-    <color name="background">#0B0E14</color>
-    <color name="surface">#12161F</color>
-    <color name="surface_variant">#1C222E</color>
-    <color name="on_surface">#F1F5F9</color>
-    <color name="on_surface_variant">#94A3B8</color>
-
-    <color name="app_border">#2A3342</color>
-    <color name="app_sage">#4EBA88</color>
-    <color name="app_sage_dark">#3DA675</color>
-    <color name="app_lavender">#8A7CDB</color>
-
-    <!-- Mood Specific Colors -->
-    <color name="mood_happy">#1B3D2F</color>
-    <color name="mood_neutral">#2A3342</color>
-    <color name="mood_sad">#1E293B</color>
-    <color name="mood_angry">#2D1F23</color>
-    <color name="mood_tired">#251F33</color>
+    <!-- Window / splash (light). Night values live in values-night/colors.xml -->
+    <color name="window_background">#F7F6F2</color>
+    <color name="splash_background">#F7F6F2</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_stroke">#E6E3DA</color>
+    <color name="notification_accent">#26795A</color>
 </resources>

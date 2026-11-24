@@ -1,39 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-
-    <style name="Base.Theme.MindTracker" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Primary colors -->
-        <item name="colorPrimary">#52B788</item>
-        <item name="colorPrimaryContainer">#1B4332</item>
-        <item name="colorOnPrimary">#081C15</item>
-        <item name="colorOnPrimaryContainer">#D8F3DC</item>
-
-        <!-- Secondary colors -->
-        <item name="colorSecondary">#94A3B8</item>
-        <item name="colorSecondaryContainer">#334155</item>
-        <item name="colorOnSecondary">#0F172A</item>
-        <item name="colorOnSecondaryContainer">#E2E8F0</item>
-
-        <!-- Surface colors -->
-        <item name="colorSurface">#0F172A</item>
-        <item name="colorOnSurface">#F8FAFC</item>
-        <item name="colorSurfaceVariant">#1E293B</item>
-        <item name="colorOnSurfaceVariant">#94A3B8</item>
-
-        <item name="android:statusBarColor">#0F172A</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:navigationBarColor">#0F172A</item>
-        <item name="android:windowLightNavigationBar">false</item>
+<resources>
+    <style name="Theme.MindTracker" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_sage</item>
+        <item name="colorSecondary">@color/brand_lavender</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
-
-    <style name="Theme.MindTracker" parent="Base.Theme.MindTracker" />
-
-    <style name="Widget.MindTracker.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardCornerRadius">20dp</item>
-        <item name="cardElevation">0dp</item>
-        <item name="cardBackgroundColor">?attr/colorSurfaceVariant</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">#334155</item>
-    </style>
-
 </resources>
