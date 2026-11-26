@@ -199,6 +199,9 @@
     <string name="settings_crisis_hint">Find free, confidential support lines in your country</string>
     <string name="settings_rate">Rate Mind Tracker</string>
     <string name="settings_rate_hint">Enjoying the app? A review helps others find it</string>
+    <string name="press_back_again_to_exit">Press back again to exit</string>
+    <string name="settings_contact_support">Contact support</string>
+    <string name="settings_contact_support_hint">Questions or problems? Email us</string>
     <string name="settings_about">About</string>
     <string name="settings_about_version">Version %1$s · OctoSync Software</string>
     <string name="medical_disclaimer">Mind Tracker is a self-reflection tool, not a medical device, and does not provide diagnosis or treatment. If you are in crisis, contact local emergency services or a crisis line.</string>

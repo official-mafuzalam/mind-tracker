@@ -9,6 +9,10 @@ import com.octosync.mindtracker.data.MoodRepository
 import com.octosync.mindtracker.data.SettingsRepository
 import com.octosync.mindtracker.data.ThemeMode
 import com.octosync.mindtracker.notifications.ReminderScheduler
+import com.octosync.mindtracker.ads.AdsManager
+import com.octosync.mindtracker.remote.RemoteConfigRepository
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,6 +28,7 @@ class AppContainer(context: Context) {
     val moodRepository = MoodRepository(context.applicationContext, database.moodDao())
     val settingsRepository = SettingsRepository(context)
     val appLock = AppLockManager()
+    val remoteConfig = RemoteConfigRepository(context)
 }
 
 class MindTrackerApp : Application() {
@@ -42,6 +47,14 @@ class MindTrackerApp : Application() {
         container.appLock.onLockSettingChanged(initial.appLockEnabled) // never flash the journal
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(container.appLock)
+
+        // Server config: refresh whenever the app comes to the foreground (the cache TTL keeps this cheap)
+        AdsManager.attach(this, container.remoteConfig.config)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                container.appScope.launch { container.remoteConfig.refresh() }
+            }
+        })
 
         container.appScope.launch(Dispatchers.IO) {
             AppDatabase.migrateLegacyPreferencesIfNeeded(this@MindTrackerApp)

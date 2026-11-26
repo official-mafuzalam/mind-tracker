@@ -106,14 +106,9 @@ fun MoodLegend(distribution: Map<Mood, Int>, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         distribution.forEach { (mood, count) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(MindTheme.moods.of(mood)),
-                )
+                MoodIcon(mood, size = 20.dp)
                 Spacer(Modifier.width(10.dp))
-                Text("${mood.emoji} ${stringResource(mood.label)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(mood.label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
                     stringResource(R.string.legend_value, count.localized(locale), (count * 100f / total).roundToInt()),
                     style = MaterialTheme.typography.labelMedium,
@@ -157,9 +152,9 @@ fun MoodTrendChart(points: List<TrendPoint>, modifier: Modifier = Modifier) {
                 Modifier.fillMaxHeight().padding(end = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(Mood.GOOD.emoji, fontSize = 14.sp)
-                Text(Mood.TIRED.emoji, fontSize = 14.sp)
-                Text(Mood.ANXIOUS.emoji, fontSize = 14.sp)
+                MoodIcon(Mood.GOOD, size = 16.dp)
+                MoodIcon(Mood.TIRED, size = 16.dp)
+                MoodIcon(Mood.ANXIOUS, size = 16.dp)
             }
             Canvas(Modifier.weight(1f).fillMaxHeight()) {
                 val first = points.first().date

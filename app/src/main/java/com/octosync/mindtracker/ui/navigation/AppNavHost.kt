@@ -1,9 +1,15 @@
 package com.octosync.mindtracker.ui.navigation
 
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,8 +30,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,10 +41,15 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +69,7 @@ import androidx.navigation.compose.rememberNavController
 import com.octosync.mindtracker.R
 import com.octosync.mindtracker.ads.AdsManager
 import com.octosync.mindtracker.domain.Mood
+import com.octosync.mindtracker.remote.rememberRemoteConfig
 import com.octosync.mindtracker.ui.LocalSnackbarHostState
 import com.octosync.mindtracker.ui.findActivity
 import com.octosync.mindtracker.ui.insights.InsightsScreen
@@ -108,6 +122,8 @@ fun MindTrackerNavHost(
         }
     }
 
+    MaintenanceNotice(visible = showDock)
+
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         Scaffold(
             modifier = modifier,
@@ -128,8 +144,18 @@ fun MindTrackerNavHost(
                 navController = navController,
                 startDestination = if (showOnboarding) Routes.ONBOARDING else Routes.TODAY,
                 modifier = Modifier.fillMaxSize(),
-                enterTransition = { fadeIn(tween(220)) },
-                exitTransition = { fadeOut(tween(180)) },
+                // Material "fade through": the old screen leaves fast, then the new one settles in,
+                // so the two never overlap long enough to drop frames.
+                enterTransition = {
+                    fadeIn(tween(210, delayMillis = 90, easing = LinearOutSlowInEasing)) +
+                        scaleIn(tween(210, delayMillis = 90, easing = LinearOutSlowInEasing), initialScale = 0.96f)
+                },
+                exitTransition = { fadeOut(tween(90, easing = FastOutLinearInEasing)) },
+                popEnterTransition = {
+                    fadeIn(tween(210, delayMillis = 90, easing = LinearOutSlowInEasing)) +
+                        scaleIn(tween(210, delayMillis = 90, easing = LinearOutSlowInEasing), initialScale = 0.96f)
+                },
+                popExitTransition = { fadeOut(tween(90, easing = FastOutLinearInEasing)) },
             ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(onFinished = {
@@ -140,6 +166,7 @@ fun MindTrackerNavHost(
                 }
                 composable(Routes.TODAY) {
                     ConsentGate()
+                    DoubleBackToExit()
                     TodayScreen(
                         contentPadding = innerPadding,
                         pendingMood = pendingMood,
@@ -164,12 +191,16 @@ fun MindTrackerNavHost(
     }
 }
 
-/** Ask for ad consent only once the user is past onboarding. */
+/**
+ * Ask for ad consent only once the user is past onboarding, and only while the server has ads
+ * switched on: with ads off there is nothing to consent to, so nobody sees the consent form.
+ */
 @Composable
 private fun ConsentGate() {
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        context.findActivity()?.let { AdsManager.gatherConsent(it) }
+    val adsEnabled = rememberRemoteConfig().ads.enabled
+    LaunchedEffect(adsEnabled) {
+        if (adsEnabled) context.findActivity()?.let { AdsManager.gatherConsent(it) }
     }
 }
 
@@ -225,3 +256,41 @@ private fun FloatingDock(currentRoute: String?, onSelect: (String) -> Unit) {
 private fun FloatingDockPreview() {
     PreviewSurface { FloatingDock(currentRoute = Routes.INSIGHTS, onSelect = {}) }
 }
+
+/**
+ * Server-side maintenance message. The journal is local, so the app keeps working; this only
+ * informs. Shown once per message per app session, never during onboarding.
+ */
+@Composable
+private fun MaintenanceNotice(visible: Boolean) {
+    val maintenance = rememberRemoteConfig().maintenance
+    val message = maintenance.message
+    var dismissedFor by rememberSaveable { mutableStateOf<String?>(null) }
+    if (!visible || !maintenance.enabled || message == null || dismissedFor == message) return
+    AlertDialog(
+        onDismissRequest = { dismissedFor = message },
+        icon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = { dismissedFor = message }) { Text(stringResource(android.R.string.ok)) }
+        },
+    )
+}
+
+/** On the home tab, the first back press shows a hint and a second one within 2 s closes the app. */
+@Composable
+private fun DoubleBackToExit() {
+    val context = LocalContext.current
+    var lastPress by remember { mutableLongStateOf(0L) }
+    BackHandler {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastPress < EXIT_WINDOW_MS) {
+            context.findActivity()?.finish()
+        } else {
+            lastPress = now
+            Toast.makeText(context, R.string.press_back_again_to_exit, Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
+private const val EXIT_WINDOW_MS = 2_000L

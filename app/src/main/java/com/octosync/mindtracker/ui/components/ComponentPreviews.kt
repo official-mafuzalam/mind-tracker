@@ -6,7 +6,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
+import com.octosync.mindtracker.ui.theme.MindTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -120,8 +126,8 @@ private fun SmallComponentsPreview() {
     PreviewSurface {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile("23", "Check-ins", "📝", Modifier.weight(1f))
-                StatTile("3.6/5", "Average mood", "🙂", Modifier.weight(1f))
+                StatTile("23", "Check-ins", rememberVectorPainter(Icons.Rounded.EditNote), MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                StatTile("3.6/5", "Average mood", painterResource(Mood.OKAY.icon), MindTheme.moods.of(Mood.OKAY), Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("🔥 12-day streak")

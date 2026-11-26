@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -49,6 +50,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.octosync.mindtracker.R
 import com.octosync.mindtracker.ads.AdBanner
+import com.octosync.mindtracker.remote.AdPlacement
+import com.octosync.mindtracker.remote.Feature
+import com.octosync.mindtracker.remote.rememberRemoteConfig
 import com.octosync.mindtracker.data.MoodEntity
 import com.octosync.mindtracker.domain.DateKeys
 import com.octosync.mindtracker.domain.Mood
@@ -58,6 +62,7 @@ import com.octosync.mindtracker.ui.appLocale
 import com.octosync.mindtracker.ui.components.CheckInForm
 import com.octosync.mindtracker.ui.components.EmptyState
 import com.octosync.mindtracker.ui.components.MonthCalendar
+import com.octosync.mindtracker.ui.components.MoodIcon
 import com.octosync.mindtracker.ui.components.MoodBadge
 import com.octosync.mindtracker.ui.components.Pill
 import com.octosync.mindtracker.ui.components.ScreenHeader
@@ -109,6 +114,7 @@ fun JournalScreen(
         onDayClick = viewModel::onDayClick,
         onFilter = viewModel::setFilter,
         onEntryClick = viewModel::select,
+        showCalendar = rememberRemoteConfig().isFeatureEnabled(Feature.JOURNAL_CALENDAR),
     )
 
     selected?.let { entry ->
@@ -134,6 +140,7 @@ fun JournalContent(
     onDayClick: (LocalDate) -> Unit,
     onFilter: (Mood?) -> Unit,
     onEntryClick: (MoodEntity) -> Unit,
+    showCalendar: Boolean = true,
 ) {
     val locale = appLocale()
     LazyColumn(
@@ -152,7 +159,7 @@ fun JournalContent(
                 subtitle = pluralStringResource(R.plurals.entries_count, state.totalEntries, state.totalEntries.localized(locale)),
             )
         }
-        item {
+        if (showCalendar) item {
             SectionCard(contentPadding = PaddingValues(12.dp)) {
                 MonthCalendar(
                     month = state.month,
@@ -183,7 +190,8 @@ fun JournalContent(
                     FilterChip(
                         selected = state.filter == mood,
                         onClick = { onFilter(if (state.filter == mood) null else mood) },
-                        label = { Text("${mood.emoji} ${stringResource(mood.label)}") },
+                        label = { Text(stringResource(mood.label)) },
+                        leadingIcon = { MoodIcon(mood, size = FilterChipDefaults.IconSize) },
                     )
                 }
             }
@@ -200,7 +208,7 @@ fun JournalContent(
         items(state.entries, key = { it.id }) { entry ->
             EntryCard(entry, onClick = { onEntryClick(entry) })
         }
-        item { AdBanner() }
+        item { AdBanner(placement = AdPlacement.JOURNAL_BANNER) }
     }
 }
 

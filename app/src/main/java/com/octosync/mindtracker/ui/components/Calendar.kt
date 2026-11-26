@@ -82,7 +82,7 @@ fun WeekStrip(days: List<WeekDayUi>, today: LocalDate, modifier: Modifier = Modi
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (day.mood != null) Text(day.mood.emoji, fontSize = 18.sp)
+                    if (day.mood != null) MoodIcon(day.mood, size = 22.dp)
                 }
             }
         }

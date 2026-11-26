@@ -13,13 +13,18 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.octosync.mindtracker.remote.RemoteConfig
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Consent first, ads second. Gathers GDPR/US-state consent with Google UMP and only then
- * initialises the Mobile Ads SDK. Ads are capped at PG content and shown only on the Insights
- * and Journal screens (see AdBanner); never during onboarding, check-in or the lock screen.
+ * initialises the Mobile Ads SDK. Ads are off until the server config switches them on; while
+ * off, neither the consent form nor the SDK is started. The server also sets the content rating
+ * (PG by default). Ads show only on the Insights and Journal screens (see AdBanner);
+ * never during onboarding, check-in or the lock screen.
  */
 object AdsManager {
     private val initStarted = AtomicBoolean(false)
@@ -66,16 +71,45 @@ object AdsManager {
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
     }
 
-    private fun initializeIfAllowed(activity: Activity) {
-        val info = consentInfo(activity)
-        updatePrivacyState(activity)
-        if (!info.canRequestAds() || !initStarted.compareAndSet(false, true)) return
-        val appContext = activity.applicationContext
+    /**
+     * Follow the server's ad settings. While ads are switched off remotely the SDK is not even
+     * initialised; switching them back on starts it as soon as consent allows.
+     */
+    fun attach(context: Context, config: StateFlow<RemoteConfig>) {
+        val appContext = context.applicationContext
+        scope.launch {
+            config.map { it.ads.enabled to it.ads.maxContentRating }
+                .distinctUntilChanged()
+                .collect { (enabled, rating) ->
+                    adsWanted = enabled
+                    contentRating = rating
+                    if (initStarted.get()) applyRequestConfiguration()
+                    if (enabled) initializeIfAllowed(appContext)
+                }
+        }
+    }
+
+    @Volatile private var adsWanted = false
+    @Volatile private var contentRating = "PG"
+
+    private fun applyRequestConfiguration() {
+        val rating = when (contentRating) {
+            "G" -> RequestConfiguration.MAX_AD_CONTENT_RATING_G
+            "T" -> RequestConfiguration.MAX_AD_CONTENT_RATING_T
+            "MA" -> RequestConfiguration.MAX_AD_CONTENT_RATING_MA
+            else -> RequestConfiguration.MAX_AD_CONTENT_RATING_PG
+        }
         MobileAds.setRequestConfiguration(
-            RequestConfiguration.Builder()
-                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG)
-                .build(),
+            RequestConfiguration.Builder().setMaxAdContentRating(rating).build(),
         )
+    }
+
+    private fun initializeIfAllowed(context: Context) {
+        val info = consentInfo(context)
+        updatePrivacyState(context)
+        if (!adsWanted || !info.canRequestAds() || !initStarted.compareAndSet(false, true)) return
+        val appContext = context.applicationContext
+        applyRequestConfiguration()
         scope.launch {
             MobileAds.initialize(appContext) { _ready.value = true }
         }

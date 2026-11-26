@@ -6,7 +6,10 @@ import androidx.core.net.toUri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
+import androidx.glance.Image
+import androidx.glance.layout.size
 import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
 import androidx.glance.action.clickable
@@ -30,6 +33,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.compose.ui.graphics.Color
 import androidx.glance.color.ColorProvider
+import androidx.glance.unit.ColorProvider as GlanceColorProvider
 import com.octosync.mindtracker.MainActivity
 import com.octosync.mindtracker.R
 import com.octosync.mindtracker.appContainer
@@ -74,7 +78,7 @@ class MoodGlanceWidget : GlanceAppWidget() {
             modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity(openIntent(context, null))),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = mood.emoji, style = TextStyle(fontSize = 40.sp))
+            MoodImage(mood, size = 44)
             Spacer(GlanceModifier.width(14.dp))
             Column {
                 Text(text = title, style = TextStyle(color = OnSurfaceVariant, fontSize = 12.sp))
@@ -111,7 +115,8 @@ class MoodGlanceWidget : GlanceAppWidget() {
                             .clickable(actionStartActivity(openIntent(context, mood))),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = mood.emoji, style = TextStyle(fontSize = 28.sp))
+                        MoodImage(mood, size = 30)
+                        Spacer(GlanceModifier.height(4.dp))
                         Text(
                             text = labels.getValue(mood),
                             maxLines = 1,
@@ -138,4 +143,23 @@ class MoodGlanceWidget : GlanceAppWidget() {
             runCatching { MoodGlanceWidget().updateAll(context) }
         }
     }
+}
+
+/** Same mood colours as the app theme, so the widget matches in light and dark. */
+private fun moodColor(mood: Mood): GlanceColorProvider = when (mood) {
+    Mood.GOOD -> ColorProvider(day = Color(0xFF2E9E6B), night = Color(0xFF5CC995))
+    Mood.OKAY -> ColorProvider(day = Color(0xFFD1922A), night = Color(0xFFF2B84B))
+    Mood.TIRED -> ColorProvider(day = Color(0xFF7A6BD1), night = Color(0xFFA295F0))
+    Mood.LOW -> ColorProvider(day = Color(0xFF3D82CC), night = Color(0xFF6AA8EE))
+    Mood.ANXIOUS -> ColorProvider(day = Color(0xFFD45A50), night = Color(0xFFF07F74))
+}
+
+@Composable
+private fun MoodImage(mood: Mood, size: Int) {
+    Image(
+        provider = ImageProvider(mood.icon),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(moodColor(mood)),
+        modifier = GlanceModifier.size(size.dp),
+    )
 }

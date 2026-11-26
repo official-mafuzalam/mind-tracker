@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Language
@@ -87,6 +88,9 @@ import com.octosync.mindtracker.ui.formatTimeOfDay
 import com.octosync.mindtracker.ui.lock.Biometrics
 import com.octosync.mindtracker.ui.openStoreListing
 import com.octosync.mindtracker.ui.openUrl
+import com.octosync.mindtracker.ui.emailSupport
+import com.octosync.mindtracker.remote.Feature
+import com.octosync.mindtracker.remote.rememberRemoteConfig
 import com.octosync.mindtracker.ui.preview.PreviewData
 import com.octosync.mindtracker.ui.preview.PreviewSurface
 import com.octosync.mindtracker.ui.preview.ScreenPreviews
@@ -103,6 +107,7 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.state.collectAsStateWithLifecycle()
     val privacyOptionsRequired by AdsManager.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val remote = rememberRemoteConfig()
     val context = LocalContext.current
     val snackbar = LocalSnackbarHostState.current
     val scope = rememberCoroutineScope()
@@ -169,7 +174,7 @@ fun SettingsScreen(
             )
         },
         onPrivacyChoices = { context.findActivity()?.let { AdsManager.showPrivacyOptions(it) } },
-        onPrivacyPolicy = { context.openUrl(Links.PRIVACY_POLICY) },
+        onPrivacyPolicy = { context.openUrl(remote.links.privacyPolicy) },
         onTheme = { dialog = SettingsDialog.THEME },
         onLanguage = { dialog = SettingsDialog.LANGUAGE },
         onExportCsv = { exportLauncher.launch("mind_tracker_${LocalDate.now()}.csv") },
@@ -181,12 +186,16 @@ fun SettingsScreen(
         onDeleteAll = { dialog = SettingsDialog.DELETE },
         onCrisisHelp = { context.openUrl(Links.CRISIS_HELP) },
         onRate = { context.openStoreListing() },
-        onAbout = { context.openUrl(Links.WEBSITE) },
+        onAbout = { context.openUrl(remote.links.website) },
+        onContactSupport = { remote.links.supportEmail?.let { context.emailSupport(it) } },
     )
 
     SettingsContent(
         settings = s,
         privacyOptionsRequired = privacyOptionsRequired,
+        showAppLock = remote.isFeatureEnabled(Feature.APP_LOCK) || s.appLockEnabled,
+        showShareSummary = remote.isFeatureEnabled(Feature.INSIGHTS_SHARE),
+        showContactSupport = remote.links.supportEmail != null,
         languageLabel = currentLanguageLabel(),
         actions = actions,
     )
@@ -211,6 +220,7 @@ class SettingsActions(
     val onCrisisHelp: () -> Unit = {},
     val onRate: () -> Unit = {},
     val onAbout: () -> Unit = {},
+    val onContactSupport: () -> Unit = {},
 )
 
 @Composable
@@ -219,6 +229,9 @@ fun SettingsContent(
     privacyOptionsRequired: Boolean,
     languageLabel: String,
     actions: SettingsActions,
+    showAppLock: Boolean = true,
+    showShareSummary: Boolean = true,
+    showContactSupport: Boolean = false,
 ) {
     val s = settings
     val context = LocalContext.current
@@ -268,14 +281,17 @@ fun SettingsContent(
         }
 
         SettingsGroup(stringResource(R.string.settings_group_privacy)) {
-            SettingRow(
-                icon = Icons.Rounded.Fingerprint,
-                title = stringResource(R.string.settings_app_lock),
-                subtitle = stringResource(R.string.settings_app_lock_hint),
-                trailing = { Switch(checked = s.appLockEnabled, onCheckedChange = null) },
-                role = Role.Switch,
-                onClick = actions.onToggleAppLock,
-            )
+            // Hidden by the server only while off: never strand someone who already uses the lock
+            if (showAppLock) {
+                SettingRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.settings_app_lock),
+                    subtitle = stringResource(R.string.settings_app_lock_hint),
+                    trailing = { Switch(checked = s.appLockEnabled, onCheckedChange = null) },
+                    role = Role.Switch,
+                    onClick = actions.onToggleAppLock,
+                )
+            }
             if (privacyOptionsRequired) {
                 SettingRow(
                     icon = Icons.Rounded.PrivacyTip,
@@ -314,12 +330,14 @@ fun SettingsContent(
                 subtitle = stringResource(R.string.settings_export_csv_hint),
                 onClick = actions.onExportCsv,
             )
-            SettingRow(
-                icon = Icons.Rounded.IosShare,
-                title = stringResource(R.string.settings_share_summary),
-                subtitle = stringResource(R.string.settings_share_summary_hint),
-                onClick = actions.onShareSummary,
-            )
+            if (showShareSummary) {
+                SettingRow(
+                    icon = Icons.Rounded.IosShare,
+                    title = stringResource(R.string.settings_share_summary),
+                    subtitle = stringResource(R.string.settings_share_summary_hint),
+                    onClick = actions.onShareSummary,
+                )
+            }
             SettingRow(
                 icon = Icons.Rounded.DeleteForever,
                 title = stringResource(R.string.settings_delete_all),
@@ -343,6 +361,14 @@ fun SettingsContent(
                 subtitle = stringResource(R.string.settings_rate_hint),
                 onClick = actions.onRate,
             )
+            if (showContactSupport) {
+                SettingRow(
+                    icon = Icons.Rounded.Email,
+                    title = stringResource(R.string.settings_contact_support),
+                    subtitle = stringResource(R.string.settings_contact_support_hint),
+                    onClick = actions.onContactSupport,
+                )
+            }
             SettingRow(
                 icon = Icons.Rounded.Info,
                 title = stringResource(R.string.settings_about),

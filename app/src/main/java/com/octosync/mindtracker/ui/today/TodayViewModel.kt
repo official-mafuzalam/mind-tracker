@@ -12,6 +12,8 @@ import com.octosync.mindtracker.data.SettingsRepository
 import com.octosync.mindtracker.domain.DateKeys
 import com.octosync.mindtracker.domain.InsightsCalculator
 import com.octosync.mindtracker.domain.Mood
+import com.octosync.mindtracker.remote.RemoteConfigRepository
+import com.octosync.mindtracker.remote.installAgeDays
 import com.octosync.mindtracker.ui.components.CheckInDraft
 import com.octosync.mindtracker.ui.components.WeekDayUi
 import kotlinx.coroutines.channels.Channel
@@ -47,6 +49,8 @@ sealed interface TodayEvent {
 class TodayViewModel(
     private val repository: MoodRepository,
     private val settings: SettingsRepository,
+    private val remoteConfig: RemoteConfigRepository,
+    private val installAgeDays: () -> Long,
 ) : ViewModel() {
 
     private val day = MutableStateFlow(LocalDate.now())
@@ -142,13 +146,24 @@ class TodayViewModel(
         }
     }
 
-    /** Ask for a Play review only on a good day, after real usage, once. */
+    /**
+     * Ask for a Play review only on a good day, after real usage, once. The server can switch the
+     * prompt off or change the thresholds (`custom.review_prompt`); otherwise a 7-day streak or
+     * 10 days of check-ins qualifies.
+     */
     private suspend fun maybeAskForReview(mood: Mood) {
         if (!mood.isPositive) return
         val appSettings = settings.current()
         if (appSettings.reviewPrompted) return
+        val rules = remoteConfig.current.reviewPrompt
+        if (rules != null && (!rules.enabled || installAgeDays() < rules.minDaysSinceInstall)) return
         val days = InsightsCalculator.latestPerDay(repository.getAll()).keys
-        if (InsightsCalculator.currentStreak(days, LocalDate.now()) >= 7 || days.size >= 10) {
+        val qualifies = if (rules != null) {
+            days.size >= rules.minCheckins
+        } else {
+            InsightsCalculator.currentStreak(days, LocalDate.now()) >= 7 || days.size >= 10
+        }
+        if (qualifies) {
             settings.markReviewPrompted()
             _events.send(TodayEvent.RequestReview)
         }
@@ -157,8 +172,14 @@ class TodayViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val container = (this[APPLICATION_KEY] as MindTrackerApp).container
-                TodayViewModel(container.moodRepository, container.settingsRepository)
+                val app = this[APPLICATION_KEY] as MindTrackerApp
+                val container = app.container
+                TodayViewModel(
+                    container.moodRepository,
+                    container.settingsRepository,
+                    container.remoteConfig,
+                    installAgeDays = { app.installAgeDays() },
+                )
             }
         }
     }

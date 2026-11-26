@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.activity.compose.setContent
 import com.octosync.mindtracker.domain.Mood
+import com.octosync.mindtracker.remote.Feature
 import com.octosync.mindtracker.ui.lock.LockScreen
 import com.octosync.mindtracker.ui.navigation.MindTrackerNavHost
 import com.octosync.mindtracker.ui.theme.MindTrackerTheme
@@ -89,7 +90,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleWidgetIntent(intent: Intent?) {
         val mood = Mood.fromKey(intent?.getStringExtra(MoodGlanceWidget.EXTRA_MOOD)) ?: return
-        viewModel.setPendingMood(mood)
+        // Server can switch quick check-in off; the widget then just opens the app
+        if (appContainer.remoteConfig.current.isFeatureEnabled(Feature.WIDGET_QUICK_CHECKIN)) {
+            viewModel.setPendingMood(mood)
+        }
         intent?.removeExtra(MoodGlanceWidget.EXTRA_MOOD)
     }
 }

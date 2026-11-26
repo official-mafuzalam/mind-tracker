@@ -185,6 +185,9 @@
     <string name="settings_crisis_hint">Temukan layanan dukungan gratis dan rahasia di negaramu</string>
     <string name="settings_rate">Beri nilai Mind Tracker</string>
     <string name="settings_rate_hint">Suka aplikasinya? Ulasanmu membantu orang lain menemukannya</string>
+    <string name="press_back_again_to_exit">Tekan kembali sekali lagi untuk keluar</string>
+    <string name="settings_contact_support">Hubungi dukungan</string>
+    <string name="settings_contact_support_hint">Ada pertanyaan atau masalah? Kirim email kepada kami</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_about_version">Versi %1$s · OctoSync Software</string>
     <string name="medical_disclaimer">Mind Tracker adalah alat refleksi diri, bukan perangkat medis, dan tidak memberikan diagnosis atau pengobatan. Jika kamu dalam krisis, hubungi layanan darurat setempat atau layanan krisis.</string>

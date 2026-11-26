@@ -14,6 +14,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
+import com.octosync.mindtracker.ui.theme.MindTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +41,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.octosync.mindtracker.R
 import com.octosync.mindtracker.ads.AdBanner
+import com.octosync.mindtracker.remote.AdPlacement
+import com.octosync.mindtracker.remote.Feature
+import com.octosync.mindtracker.remote.rememberRemoteConfig
 import com.octosync.mindtracker.domain.InsightPeriod
 import com.octosync.mindtracker.domain.InsightsCalculator
 import com.octosync.mindtracker.domain.InsightsSummary
@@ -72,6 +81,7 @@ fun InsightsScreen(
         onPeriod = viewModel::setPeriod,
         onShare = { summary -> context.shareText(ShareSummary.build(context, summary, state.period)) },
         onStartCheckIn = onStartCheckIn,
+        showShare = rememberRemoteConfig().isFeatureEnabled(Feature.INSIGHTS_SHARE),
     )
 }
 
@@ -83,6 +93,7 @@ fun InsightsContent(
     onPeriod: (InsightPeriod) -> Unit,
     onShare: (InsightsSummary) -> Unit,
     onStartCheckIn: () -> Unit,
+    showShare: Boolean = true,
 ) {
     val summary = state.summary
 
@@ -97,7 +108,7 @@ fun InsightsContent(
     ) {
         Spacer(Modifier.height(8.dp))
         ScreenHeader(title = stringResource(R.string.insights_title), subtitle = stringResource(R.string.insights_subtitle)) {
-            if (summary != null && !summary.isEmpty) {
+            if (showShare && summary != null && !summary.isEmpty) {
                 IconButton(onClick = { onShare(summary) }) {
                     Icon(Icons.Rounded.IosShare, contentDescription = stringResource(R.string.share_summary))
                 }
@@ -119,7 +130,7 @@ fun InsightsContent(
             else -> InsightsBody(summary)
         }
 
-        AdBanner(Modifier.padding(top = 4.dp))
+        AdBanner(placement = AdPlacement.INSIGHTS_BANNER, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -154,14 +165,16 @@ private fun InsightsBody(summary: InsightsSummary) {
             StatTile(
                 value = summary.checkIns.localized(locale),
                 label = stringResource(R.string.stat_checkins),
-                emoji = "📝",
+                icon = rememberVectorPainter(Icons.Rounded.EditNote),
+                iconTint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
             val avg = summary.averageValence
             StatTile(
                 value = avg?.let { stringResource(R.string.avg_mood_value, it.oneDecimal(locale)) } ?: "–",
                 label = stringResource(R.string.stat_average),
-                emoji = avg?.let { Mood.nearest(it).emoji } ?: "🙂",
+                icon = painterResource((avg?.let { Mood.nearest(it) } ?: Mood.OKAY).icon),
+                iconTint = avg?.let { MindTheme.moods.of(Mood.nearest(it)) } ?: MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -169,13 +182,15 @@ private fun InsightsBody(summary: InsightsSummary) {
             StatTile(
                 value = summary.currentStreak.localized(locale),
                 label = stringResource(R.string.stat_current_streak),
-                emoji = "🔥",
+                icon = rememberVectorPainter(Icons.Rounded.LocalFireDepartment),
+                iconTint = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
                 value = summary.bestStreak.localized(locale),
                 label = stringResource(R.string.stat_best_streak),
-                emoji = "🏆",
+                icon = rememberVectorPainter(Icons.Rounded.EmojiEvents),
+                iconTint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f),
             )
         }

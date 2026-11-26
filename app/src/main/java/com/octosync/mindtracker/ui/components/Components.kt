@@ -31,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -78,7 +81,13 @@ fun CardTitle(title: String, subtitle: String? = null) {
 /** Readable content colour on top of a solid mood colour. */
 fun contentColorOn(color: Color): Color = if (color.luminance() > 0.45f) Color(0xFF0B0E14) else Color.White
 
-/** Circle with the mood emoji on a soft tint of its colour. */
+/** The mood face, drawn in its mood colour. Decorative: pair it with the mood label. */
+@Composable
+fun MoodIcon(mood: Mood, modifier: Modifier = Modifier, size: Dp = 24.dp, tint: Color = MindTheme.moods.of(mood)) {
+    Icon(painterResource(mood.icon), contentDescription = null, tint = tint, modifier = modifier.size(size))
+}
+
+/** Circle with the mood face on a soft tint of its colour. */
 @Composable
 fun MoodBadge(mood: Mood, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     val color = MindTheme.moods.of(mood)
@@ -89,7 +98,7 @@ fun MoodBadge(mood: Mood, modifier: Modifier = Modifier, size: Dp = 44.dp) {
             .background(color.copy(alpha = 0.22f)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(mood.emoji, fontSize = (size.value * 0.5f).sp)
+        MoodIcon(mood, size = size * 0.6f)
     }
 }
 
@@ -146,7 +155,7 @@ fun MoodPicker(selected: Mood?, onSelect: (Mood) -> Unit, modifier: Modifier = M
                         .then(if (isSelected) Modifier.border(2.dp, color, CircleShape) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(mood.emoji, fontSize = 28.sp)
+                    MoodIcon(mood, size = 32.dp)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -162,10 +171,16 @@ fun MoodPicker(selected: Mood?, onSelect: (Mood) -> Unit, modifier: Modifier = M
     }
 }
 
+/** A key number with an icon. [icon] is drawn in [iconTint] on a soft tint of the same colour. */
 @Composable
-fun StatTile(value: String, label: String, emoji: String, modifier: Modifier = Modifier) {
+fun StatTile(value: String, label: String, icon: Painter, iconTint: Color, modifier: Modifier = Modifier) {
     SectionCard(modifier = modifier, contentPadding = PaddingValues(16.dp)) {
-        Text(emoji, fontSize = 20.sp)
+        Box(
+            Modifier.size(36.dp).clip(CircleShape).background(iconTint.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+        }
         Spacer(Modifier.height(8.dp))
         Text(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

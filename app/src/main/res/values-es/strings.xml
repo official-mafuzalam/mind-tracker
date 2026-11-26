@@ -191,6 +191,9 @@
     <string name="settings_crisis_hint">Encuentra líneas de apoyo gratuitas y confidenciales en tu país</string>
     <string name="settings_rate">Valorar Mind Tracker</string>
     <string name="settings_rate_hint">¿Te gusta la app? Tu reseña ayuda a que otros la encuentren</string>
+    <string name="press_back_again_to_exit">Pulsa atrás otra vez para salir</string>
+    <string name="settings_contact_support">Contactar con soporte</string>
+    <string name="settings_contact_support_hint">¿Dudas o problemas? Escríbenos</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_about_version">Versión %1$s · OctoSync Software</string>
     <string name="medical_disclaimer">Mind Tracker es una herramienta de autorreflexión, no un dispositivo médico, y no ofrece diagnóstico ni tratamiento. Si estás en crisis, contacta con los servicios de emergencia locales o una línea de ayuda.</string>

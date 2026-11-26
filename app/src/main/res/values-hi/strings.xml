@@ -188,6 +188,9 @@
     <string name="settings_crisis_hint">अपने देश की मुफ़्त, गोपनीय हेल्पलाइन खोजें</string>
     <string name="settings_rate">Mind Tracker को रेट करें</string>
     <string name="settings_rate_hint">ऐप पसंद आया? आपका रिव्यू दूसरों की मदद करता है</string>
+    <string name="press_back_again_to_exit">बाहर निकलने के लिए फिर से बैक दबाएँ</string>
+    <string name="settings_contact_support">सहायता से संपर्क करें</string>
+    <string name="settings_contact_support_hint">कोई सवाल या समस्या? हमें ईमेल करें</string>
     <string name="settings_about">परिचय</string>
     <string name="settings_about_version">वर्ज़न %1$s · OctoSync Software</string>
     <string name="medical_disclaimer">Mind Tracker आत्म-चिंतन का एक टूल है, कोई चिकित्सा उपकरण नहीं, और यह निदान या इलाज नहीं करता। संकट की स्थिति में स्थानीय आपातकालीन सेवा या क्राइसिस हेल्पलाइन से संपर्क करें।</string>

@@ -66,6 +66,7 @@ import com.octosync.mindtracker.R
 import com.octosync.mindtracker.appContainer
 import com.octosync.mindtracker.domain.Mood
 import com.octosync.mindtracker.ui.components.SectionCard
+import com.octosync.mindtracker.ui.components.MoodBadge
 import com.octosync.mindtracker.ui.formatTimeOfDay
 import com.octosync.mindtracker.ui.preview.PreviewSurface
 import com.octosync.mindtracker.ui.preview.ScreenPreviews
@@ -191,9 +192,9 @@ private fun FloatingMoods() {
             )
             val positions = listOf(0 to 20, 90 to 0, 170 to 40, 30 to 120, 140 to 130)
             val (x, y) = positions[i]
-            Text(
-                mood.emoji,
-                fontSize = if (i == 1) 64.sp else 44.sp,
+            MoodBadge(
+                mood,
+                size = if (i == 1) 76.dp else 56.dp,
                 modifier = Modifier.offset { IntOffset(x.dp.roundToPx(), (y + drift).dp.roundToPx()) },
             )
         }
