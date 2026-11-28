@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+:root{--ink:#14241c;--sub:#4b5b53}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif}
+body{position:relative;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(10px);opacity:.55}
+.copy{position:absolute;top:118px;left:80px;right:80px;text-align:center}
+.kicker{display:inline-block;font-weight:700;font-size:30px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--chip);padding:12px 26px;border-radius:999px;margin-bottom:30px}
+h1{font-weight:800;font-size:84px;line-height:1.06;letter-spacing:-.02em;color:var(--ink)}
+p{margin-top:24px;font-weight:500;font-size:38px;line-height:1.35;color:var(--sub)}
+.phone{position:absolute;left:50%;top:640px;width:760px;transform:translateX(-50%);border-radius:78px;padding:18px;background:#10161a;box-shadow:0 50px 120px rgba(20,36,28,.28),0 0 0 3px #2a3238 inset}
+.phone img{display:block;width:100%;border-radius:62px}
+.dark{--ink:#f2f5f3;--sub:#aab8b1}
+</style></head><body>
+<div class="blob" style="width:760px;height:760px;left:-260px;top:-200px;background:var(--b1)"></div>
+<div class="blob" style="width:640px;height:640px;right:-240px;top:420px;background:var(--b2)"></div>
+<div class="copy"><span class="kicker" id="k"></span><h1 id="h"></h1><p id="p"></p></div>
+<div class="phone"><img id="img"></div>
+<script>
+const S=[
+ {img:"01_checkin",k:"Daily check-in",h:"How are you,<br>really?",p:"Log your mood in five seconds.",bg:"#eef6f1",b1:"#bfe5cf",b2:"#e9e2fb",a:"#26795a",c:"#d3f0e1"},
+ {img:"02_checkin_tags",k:"Context",h:"Track what<br>shapes your day",p:"Work, sleep, friends, exercise and more.",bg:"#f4f1fb",b1:"#e1dbfa",b2:"#fce3cf",a:"#6455c2",c:"#e7e3fa"},
+ {img:"05_insights_low",k:"Insights",h:"Discover what<br>lifts you up",p:"See your mood boosters and drains.",bg:"#eef6f1",b1:"#cfe9db",b2:"#fbe6d4",a:"#26795a",c:"#d3f0e1"},
+ {img:"03_insights_top",k:"Patterns",h:"Your mind,<br>in patterns",p:"Streaks, averages and your mood mix.",bg:"#fdf4ec",b1:"#fce3cf",b2:"#d3f0e1",a:"#b5652b",c:"#fce3cf"},
+ {img:"06_journal",k:"Journal",h:"Your month<br>in colour",p:"A mood calendar with every entry.",bg:"#eef3fb",b1:"#d5e5fa",b2:"#e7e3fa",a:"#3d6fb0",c:"#dde9f8"},
+ {img:"08_settings",k:"Privacy",h:"Private<br>by design",p:"Stays on your phone. No account. App Lock built in.",bg:"#eef6f1",b1:"#cfe9db",b2:"#e7e3fa",a:"#26795a",c:"#d3f0e1"},
+ {img:"09_dark_insights",k:"Dark mode",h:"Easy on the eyes,<br>day or night",p:"A calm dark theme for late reflections.",bg:"#0f1418",b1:"#1b3d2f",b2:"#2e2754",a:"#7dd6aa",c:"#1b3d2f",dark:1},
+ {img:"10_dark_today",k:"Free",h:"Feel better,<br>one day at a time",p:"Simple. Private. 7 languages.",bg:"#0f1418",b1:"#2e2754",b2:"#1b3d2f",a:"#afa4f2",c:"#2e2754",dark:1},
+];
+const s=S[+location.hash.slice(1)];
+const r=document.documentElement.style;
+r.setProperty('--bg',s.bg);r.setProperty('--b1',s.b1);r.setProperty('--b2',s.b2);r.setProperty('--accent',s.a);r.setProperty('--chip',s.c);
+if(s.dark)document.body.classList.add('dark');
+k.textContent=s.k;h.innerHTML=s.h;p.textContent=s.p;img.src="raw/"+s.img+".png";
+</script></body></html>
