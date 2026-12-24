@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -135,7 +136,7 @@ private fun SmallComponentsPreview() {
                 Row { Mood.entries.forEach { MoodBadge(it, size = 36.dp) } }
             }
             EmptyState(
-                emoji = "🌱",
+                icon = androidx.compose.material.icons.Icons.Rounded.Spa,
                 title = "Your insights start here",
                 body = "Log your mood for a few days and Mind Tracker will reveal your patterns.",
                 action = { Button(onClick = {}) { Text("Check in now") } },

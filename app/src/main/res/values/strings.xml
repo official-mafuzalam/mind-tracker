@@ -227,4 +227,14 @@
     <string name="widget_title_today">Today</string>
     <string name="widget_prompt">How are you feeling?</string>
     <string name="widget_tap_to_open">Tap to open your journal</string>
+    <string name="update_required_title">Update required</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_required_body">This version is no longer supported. Please update to keep using Mind Tracker.</string>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="announcement_open">Open</string>
+    <string name="announcement_dismiss">Dismiss</string>
+    <string name="settings_terms">Terms of service</string>
+    <string name="settings_data_deletion">Data deletion</string>
 </resources>

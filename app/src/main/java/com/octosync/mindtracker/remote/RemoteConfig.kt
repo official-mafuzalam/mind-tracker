@@ -18,6 +18,7 @@ data class RemoteConfig(
     val features: Map<String, Boolean> = emptyMap(),
     val links: LinksConfig = LinksConfig(),
     val reviewPrompt: ReviewPromptConfig? = null,
+    val announcements: List<Announcement> = emptyList(),
     /** Per-user update decision. Independent of [configVersion]: releases are published separately. */
     val update: UpdateInfo = UpdateInfo(),
 ) {
@@ -56,6 +57,7 @@ data class RemoteConfig(
                 }.orEmpty(),
                 links = LinksConfig.parse(root.optJSONObject("links")),
                 reviewPrompt = ReviewPromptConfig.parse(custom?.optJSONObject("review_prompt")),
+                announcements = Announcement.parseAll(root.optJSONArray("announcements")),
                 update = update,
             )
         }.getOrNull()
@@ -155,6 +157,25 @@ data class ReviewPromptConfig(val enabled: Boolean, val minCheckins: Int, val mi
                 minCheckins = it.optInt("min_checkins", 10).coerceAtLeast(1),
                 minDaysSinceInstall = it.optInt("min_days_since_install", 0).coerceAtLeast(0),
             )
+        }
+    }
+}
+
+/** A server-published notice shown on Today. Parsing is tolerant: items without text are dropped. */
+data class Announcement(val id: String, val title: String?, val body: String, val url: String?) {
+    companion object {
+        fun parseAll(array: org.json.JSONArray?): List<Announcement> {
+            if (array == null) return emptyList()
+            return (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                val body = item.stringOrNull("body") ?: item.stringOrNull("message") ?: return@mapNotNull null
+                Announcement(
+                    id = item.opt("id")?.toString()?.takeIf { it != "null" } ?: body.hashCode().toString(),
+                    title = item.stringOrNull("title"),
+                    body = body,
+                    url = item.httpsOrNull("url"),
+                )
+            }.take(3)
         }
     }
 }

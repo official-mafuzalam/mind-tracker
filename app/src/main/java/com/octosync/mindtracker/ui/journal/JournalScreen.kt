@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -199,7 +200,7 @@ fun JournalContent(
         if (!state.loading && state.entries.isEmpty()) {
             item {
                 EmptyState(
-                    emoji = "📖",
+                    icon = androidx.compose.material.icons.Icons.AutoMirrored.Rounded.MenuBook,
                     title = stringResource(R.string.journal_empty_title),
                     body = stringResource(R.string.journal_empty_body),
                 )

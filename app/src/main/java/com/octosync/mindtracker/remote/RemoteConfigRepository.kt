@@ -72,7 +72,7 @@ class RemoteConfigRepository(context: Context) {
             .appendQueryParameter("platform", "android")
             .appendQueryParameter("channel", BuildConfig.UPDATE_CHANNEL)
             .appendQueryParameter("version_code", BuildConfig.VERSION_CODE.toString())
-            .appendQueryParameter("sdk", Build.VERSION.SDK_INT.toString())
+            .appendQueryParameter("sdk_int", Build.VERSION.SDK_INT.toString())
             .appendQueryParameter("locale", locale)
             .appendQueryParameter("install_id", installId)
             .build()

@@ -37,6 +37,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -125,7 +127,7 @@ fun OnboardingScreen(onFinished: () -> Unit, initialPage: Int = 0) {
                         body = stringResource(R.string.onboarding_1_body),
                     )
                     1 -> IntroPage(
-                        art = { Text("🔒", fontSize = 84.sp) },
+                        art = { com.octosync.mindtracker.ui.components.IconBadge(androidx.compose.material.icons.Icons.Rounded.Lock, size = 140.dp) },
                         title = stringResource(R.string.onboarding_2_title),
                         body = stringResource(R.string.onboarding_2_body),
                     )
@@ -203,7 +205,11 @@ private fun FloatingMoods() {
 
 @Composable
 private fun SetupPage(name: String, onName: (String) -> Unit, timeLabel: String, onPickTime: () -> Unit) {
-    Text("🌙", fontSize = 64.sp)
+    com.octosync.mindtracker.ui.components.IconBadge(
+        androidx.compose.material.icons.Icons.Rounded.NightsStay,
+        size = 96.dp,
+        tint = MaterialTheme.colorScheme.secondary,
+    )
     Spacer(Modifier.height(16.dp))
     Text(stringResource(R.string.onboarding_3_title), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
     Spacer(Modifier.height(8.dp))

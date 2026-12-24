@@ -123,6 +123,7 @@ fun MindTrackerNavHost(
     }
 
     MaintenanceNotice(visible = showDock)
+    if (showDock) com.octosync.mindtracker.ui.update.UpdateGate(rememberRemoteConfig().update)
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         Scaffold(

@@ -27,6 +27,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.DarkMode
@@ -306,6 +307,24 @@ fun SettingsContent(
                 subtitle = null,
                 onClick = actions.onPrivacyPolicy,
             )
+            val extraLinks = rememberRemoteConfig()
+            val linkContext = LocalContext.current
+            extraLinks.links.terms?.let { url ->
+                SettingRow(
+                    icon = Icons.Rounded.Policy,
+                    title = stringResource(R.string.settings_terms),
+                    subtitle = null,
+                    onClick = { linkContext.openUrl(url) },
+                )
+            }
+            extraLinks.links.dataDeletion?.let { url ->
+                SettingRow(
+                    icon = Icons.Rounded.DeleteForever,
+                    title = stringResource(R.string.settings_data_deletion),
+                    subtitle = null,
+                    onClick = { linkContext.openUrl(url) },
+                )
+            }
         }
 
         SettingsGroup(stringResource(R.string.settings_group_appearance)) {
@@ -367,6 +386,17 @@ fun SettingsContent(
                     title = stringResource(R.string.settings_contact_support),
                     subtitle = stringResource(R.string.settings_contact_support_hint),
                     onClick = actions.onContactSupport,
+                )
+            }
+            val updateInfo = rememberRemoteConfig().update
+            val storeContext = LocalContext.current
+            if (updateInfo.isNewer) {
+                SettingRow(
+                    icon = Icons.Rounded.SystemUpdate,
+                    title = stringResource(R.string.update_available_title),
+                    subtitle = updateInfo.latestVersionName?.let { stringResource(R.string.update_version, it) },
+                    tint = MaterialTheme.colorScheme.primary,
+                    onClick = { storeContext.openStoreListing() },
                 )
             }
             SettingRow(

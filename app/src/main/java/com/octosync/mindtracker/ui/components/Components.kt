@@ -199,11 +199,27 @@ fun Pill(text: String, modifier: Modifier = Modifier, color: Color = MaterialThe
     }
 }
 
+/** A large icon on a soft tinted disc; replaces emoji as illustration. */
 @Composable
-fun EmptyState(emoji: String, title: String, body: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+fun IconBadge(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+    size: Dp = 72.dp,
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
+    Box(
+        modifier = modifier.size(size).clip(CircleShape).background(tint.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+@Composable
+fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     SectionCard(modifier = modifier, contentPadding = PaddingValues(28.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(emoji, fontSize = 44.sp)
+            IconBadge(icon, size = 80.dp)
             Spacer(Modifier.height(12.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))

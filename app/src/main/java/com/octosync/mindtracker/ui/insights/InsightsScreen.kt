@@ -13,9 +13,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -120,7 +124,7 @@ fun InsightsContent(
         when {
             state.loading || summary == null -> Unit
             summary.isEmpty -> EmptyState(
-                emoji = "🌱",
+                icon = androidx.compose.material.icons.Icons.Rounded.Spa,
                 title = stringResource(if (state.hasAnyEntries) R.string.insights_empty_period_title else R.string.insights_empty_title),
                 body = stringResource(R.string.insights_empty_body),
                 action = {
@@ -221,9 +225,16 @@ private fun InsightsBody(summary: InsightsSummary) {
         summary.drain?.let { ImpactCard(it, positive = false) }
     } else {
         SectionCard(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) {
-            Text("💡", fontSize = 20.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.influences_tip), style = MaterialTheme.typography.bodyMedium)
+            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.Top) {
+                Icon(
+                    androidx.compose.material.icons.Icons.Rounded.Lightbulb,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.influences_tip), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

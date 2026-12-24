@@ -151,6 +151,7 @@ dependencies {
     implementation libs.play.services.ads
     implementation libs.ump
     implementation libs.play.review
+    implementation libs.play.app.update
 
     // Testing
     testImplementation libs.junit

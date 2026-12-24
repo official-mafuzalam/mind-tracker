@@ -26,6 +26,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Settings
@@ -140,9 +144,22 @@ fun TodayContent(
     onOpenInsights: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    // Soft glow at the top, tinted by today's mood (or the brand colour before a check-in)
+    val glow = state.todayEntry?.let { Mood.fromKey(it.mood) }?.let { MindTheme.moods.of(it) }
+        ?: state.draft.mood?.let { MindTheme.moods.of(it) }
+        ?: MaterialTheme.colorScheme.primary
+    val glowColor by androidx.compose.animation.animateColorAsState(glow.copy(alpha = 0.16f), label = "glow")
     Column(
         Modifier
             .fillMaxSize()
+            .drawBehind {
+                drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(glowColor, androidx.compose.ui.graphics.Color.Transparent),
+                        endY = size.height * 0.45f,
+                    ),
+                )
+            }
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(contentPadding)
@@ -161,6 +178,10 @@ fun TodayContent(
                 Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings_title))
             }
         }
+
+        com.octosync.mindtracker.ui.update.AnnouncementCards(
+            com.octosync.mindtracker.remote.rememberRemoteConfig().announcements,
+        )
 
         StreakPill(state.streak)
 
@@ -213,11 +234,18 @@ private fun greeting(name: String): String {
 private fun StreakPill(streak: Int) {
     val locale = appLocale()
     val text = if (streak > 0) {
-        "🔥 " + pluralStringResource(R.plurals.streak_days, streak, streak.localized(locale))
+        pluralStringResource(R.plurals.streak_days, streak, streak.localized(locale))
     } else {
-        "🌱 " + stringResource(R.string.streak_start)
+        stringResource(R.string.streak_start)
     }
-    Pill(text = text, color = MaterialTheme.colorScheme.tertiaryContainer)
+    val icon = if (streak > 0) Icons.Rounded.LocalFireDepartment else Icons.Rounded.Spa
+    androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -284,7 +312,7 @@ private fun AffirmationCard() {
     val affirmations = stringArrayResource(R.array.affirmations)
     val index = rememberSaveable { affirmations.indices.random() }
     SectionCard(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), borderColor = MaterialTheme.colorScheme.secondaryContainer) {
-        Text("✨", fontSize = 20.sp)
+        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(22.dp))
         Spacer(Modifier.height(6.dp))
         Text(
             affirmations[index.coerceIn(affirmations.indices)],
